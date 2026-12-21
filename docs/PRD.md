@@ -1,6 +1,6 @@
 # Product requirements: Enchanted Bakery website
 
-Status: Draft v0.1 · Last updated 2026-12-17
+Status: Draft v0.1 · Last updated 2026-12-20
 Related: [design_system.md](design_system.md) · [architecture.md](architecture.md) · [customer-accounts.md](customer-accounts.md) · [privacy-consent.md](privacy-consent.md)
 
 ## 1. Summary
@@ -17,7 +17,7 @@ The site never takes payments. Quotes, deposits and payment happen outside the s
 
 - **Services**: Custom Cakes, Cookies, Cupcakes, Stuffed Conchas.
 - **Brand source**: her business card. Sage green card, forest green border, ivy vine corners, a hand-drawn piping bag.
-- **Public contact**: Enchantedbyjacki@gmail.com · (510) 927-6049. The 510 area code is the East Bay, California; the service area is unconfirmed (Q-01).
+- **Public contact**: Enchantedbyjacki@gmail.com · (510) 927-6049. She delivers around the San Francisco Bay Area (Q-01, kept general for now).
 - **Mission statement** (official, verbatim):
   > At Enchanted, we believe every sweet creation should feel like a little bit of magic. Our mission is to bring joy, wonder, and sweetness into every moment through freshly baked treats made with love, passion, and care.
 - **Approved design**: [design/reference/enchanted-bakery-boilerplate.html](design/reference/enchanted-bakery-boilerplate.html) and the homepage screenshot [design/reference/enchanted-bakery-homepage.pdf](design/reference/enchanted-bakery-homepage.pdf).
@@ -83,12 +83,13 @@ Requirement IDs are stable; reference them in PRs and tests.
 ### 7.1 Global
 
 - **FR-G1** Sticky header: mini wordmark ("Enchanted" + "Bakery") linking to `/`; nav links Home, Product History, My Story (`/about`), Blogs, Contact Us. The current route's link gets `aria-current="page"` and the active pill style.
-- **FR-G2** Footer: two link columns (Contact us, FAQ, Privacy policy, Delivery process | Product history, Blogs), wordmark, "Copyright © {current year}".
+- **FR-G2** Footer: two link columns (Contact us, FAQ, Privacy policy, Delivery process | Product history, Blogs), wordmark, the service area line "Delivering around the Bay Area", "Copyright © {current year}".
 - **FR-G3** Light and dark mode follow `prefers-color-scheme`. Whether to add a manual toggle is open (design_system.md).
-- **FR-G4** Every page has a unique title and description, and Open Graph tags.
+- **FR-G4** Every page has a unique title and description, a canonical URL, Open Graph and social card tags, and its own share images. Set in `content/en/seo.ts` (architecture.md §12).
 - **FR-G5** A friendly 404 page in the coming-soon style, with buttons back home and to Contact.
 - **FR-G6** Phase 2+: owner sees an "Admin" link; Phase 3: header shows "Sign in" or the account menu. Not designed yet.
 - **FR-G7** Cookie consent banner on first visit: **Accept** and **Decline** buttons with equal weight, plus a Privacy Policy link. Google Analytics loads only after Accept. A "Cookie settings" link in the footer reopens the choice. Visitors sending Global Privacy Control are treated as Decline. Details in privacy-consent.md §5. The banner and footer link aren't designed yet, so the owner approves them.
+- **FR-G8** "Share this page" in the footer shares the current page's title, short text, canonical link and, where the browser allows files, a screenshot of that page. Falls back to sharing without the image, then to copying the link. No social widgets or trackers. Receiving apps decide what they show, so never promise that an image will appear. Placement approved 2026-12-20. The button is reusable: later pages may place it elsewhere too.
 
 ### 7.2 Home `/`
 
@@ -140,6 +141,7 @@ The owner writes these; nothing gets invented. FAQ uses an accessible disclosure
 - **FR-A2** Inquiry inbox: unread first, then by date needed; status (new, replied, quoted, booked, completed, declined, cancelled); private notes; archive. Works well on a phone.
 - **FR-A3** Blog editor and gallery manager (FR-B3, FR-P2). Image upload with required alt text.
 - **FR-A4** Simple and plain. Admin screens may use a quieter version of the brand styles.
+- **FR-A5** A "Show street address" setting, **off by default** (D-19). One setting controls the address everywhere: on the page and in the structured data. While it's off, the server never sends the address to the browser or a public API, because hiding it with CSS or client code would still expose it. Turning it on asks for confirmation, since the address may be her home.
 
 ### 7.9 Customer account `/account` (Phase 3)
 
@@ -173,8 +175,8 @@ Technical decisions live in the decision log in [README.md](README.md).
 
 | ID | Question | Why it matters |
 |---|---|---|
-| Q-01 | Where is she based, and what area does she serve? | Delivery page, local SEO, privacy law |
-| Q-02 | Pickup only, delivery, or both? Any delivery fee or radius? | Delivery Process page, form fields |
+| Q-01 | **Partly answered 2026-12-20:** she delivers around the Bay Area, worded generally on purpose. Still open: where she is based, and which cities | Delivery page, privacy law, local SEO. Say "Bay Area" only; don't name cities until she does |
+| Q-02 | **Partly answered 2026-12-20:** delivery. The site doesn't offer pickup. Still open: delivery fee and radius | Delivery Process page, form fields |
 | Q-03 | Minimum lead time for orders (for example 1–2 weeks for cakes)? | Form date validation, FAQ |
 | Q-04 | Where do customers find her today (Instagram, TikTok, Facebook, word of mouth)? Which social links go on the site? | Footer links, blog strategy |
 | Q-05 | Will she manage posts and inquiries from her phone, a laptop, or both? | Admin design |

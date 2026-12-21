@@ -31,4 +31,13 @@ export const footerNav: readonly (readonly NavLink[])[] = [
   ],
 ];
 
+/** Kept general on purpose until the owner names cities or a delivery radius (PRD Q-01, Q-02). */
+export const serviceArea = 'Delivering around the Bay Area';
+
+export const share = {
+  label: 'Share this page',
+  copied: 'Link copied.',
+  copyFailed: "We couldn't copy the link. You can copy it here:",
+} as const;
+
 export const copyright = (year: number) => `Copyright © ${year}`;

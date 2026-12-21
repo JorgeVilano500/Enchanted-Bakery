@@ -63,7 +63,7 @@ When two of these disagree, follow the higher one and point out the conflict. Do
 | D-08 | Languages | **Decided** 2026-12-17 | English at launch, built so Spanish can be added later without a rewrite | architecture.md §10 |
 | D-09 | Domain name | Open (to buy) | Domain needs to be bought; name not chosen yet | deployment.md |
 | D-10 | Package manager | **Decided** 2026-12-20 | npm, with `package-lock.json` committed. Node 24.x, pinned in `package.json` | code_style.md |
-| D-11 | Test tooling | Proposed | Vitest, React Testing Library, Playwright, axe-core | testing.md |
+| D-11 | Test tooling | Proposed | Vitest, React Testing Library, Playwright, axe-core. The `playwright` package is already installed, but only to generate share images (architecture.md §12) | testing.md |
 | D-12 | Git host and automated review | **Decided** 2026-12-17 | GitHub (public repo, connected 2026-12-20) with GitHub Actions for CI, then CodeRabbit | coderabbit.md |
 | D-13 | Styling approach | **Decided** 2026-12-17 | Designed components: CSS Modules ported rule for rule from the boilerplate. Tokens are CSS custom properties, mapped 1:1 into Tailwind v4 `@theme` for new work. Tailwind preflight is **not** loaded | design_system.md §2.1, code_style.md §5 |
 | D-14 | Validation library | Proposed | Zod, shared by client and server | code_style.md |
@@ -71,6 +71,7 @@ When two of these disagree, follow the higher one and point out the conflict. Do
 | D-16 | Minimum age | Proposed | Site not directed to children under 13 | privacy-consent.md |
 | D-17 | Light-mode focus ring contrast | Open (owner) | Current ring fails 3:1; fix proposed in design_system.md | design_system.md |
 | D-18 | Brand voice: "I" or "we" | Open (owner) | Mission statement says "we"; section titles say "My" | PRD.md |
+| D-19 | Street address | **Decided** 2026-12-20 | Not shown anywhere. Later, an admin setting lets the owner show or hide it, off by default | PRD.md FR-A5 |
 
 ## Keeping these docs current
 

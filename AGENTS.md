@@ -41,6 +41,7 @@ npm run build
 npm run lint       # eslint, zero warnings allowed (not `next lint`)
 npm run typecheck  # generates route types, then tsc
 npm run check      # lint + typecheck + build, the core of CI
+npm run share:images  # regenerate share images (docs/architecture.md §12)
 ```
 
 CI runs on every pull request and on `main` (docs/deployment.md §6). Test and format scripts are planned in docs/testing.md and docs/code_style.md.

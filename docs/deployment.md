@@ -46,7 +46,7 @@ Until the domain exists, the contact form can't email reliably. Keep it in "prev
 
 ## 4. Environment variables
 
-The list lives in architecture.md §7. The homepage needs none yet. Set them in Vercel (Settings → Environment Variables), **scoped by environment**: production values only for Production; dev Supabase keys for Preview; `NEXT_PUBLIC_GA_MEASUREMENT_ID` only for Production. `.env.example` in git lists names only.
+The list lives in architecture.md §7. The homepage needs none: `NEXT_PUBLIC_SITE_URL` is optional until the domain is bought (architecture.md §7). Set them in Vercel (Settings → Environment Variables), **scoped by environment**: production values only for Production; dev Supabase keys for Preview; `NEXT_PUBLIC_GA_MEASUREMENT_ID` only for Production. `.env.example` in git lists names only.
 
 ## 5. Database changes, keep-alive and backups
 
@@ -93,12 +93,32 @@ The check can be selected in steps 2 and 3 only after CI has run once. Both sett
 - Resend dashboard for bounces and spam complaints.
 - Optional error tracking (e.g. Sentry's free tier) only with personal-data scrubbing on and session replays off.
 
-## 8. SEO setup
+## 8. SEO
 
-- `app/sitemap.ts` (public routes plus published posts and gallery items), `app/robots.ts` (block `/admin`, `/account`, `/sign-in`), canonical URLs from `NEXT_PUBLIC_SITE_URL`.
-- Open Graph images per page (`opengraph-image.tsx` in brand colors).
-- Structured data: `Bakery` (LocalBusiness) with **only true facts**: name, email, phone, service area. No street address unless the owner wants it public. `BlogPosting` for posts.
-- Register with Google Search Console. Suggest the owner set up a Google Business Profile (outside this codebase).
+What the code does is described in architecture.md §12. The steps below happen outside the code. None of them guarantees a ranking.
+
+### 8.1 Owner checklist
+
+**The facts so far (PRD Q-01, Q-02):** she delivers around the Bay Area. Naming real cities later would help local searches. The site shows no street address, and none is needed for a delivery business.
+
+**Google Search Console** (once the domain is live)
+- [ ] Add the domain as a property and verify it with the DNS record Google gives you
+- [ ] Submit `https://{domain}/sitemap.xml`
+- [ ] Inspect the homepage URL and request indexing
+- [ ] After two weeks, check for indexing problems and see which searches show the site
+
+**Google Business Profile** (the biggest single step for local searches)
+- [ ] Check that the bakery meets Google's eligibility rules, then create or claim the profile with the exact name "Enchanted Bakery"
+- [ ] Set it up as a service-area business. Google may ask for her address to verify her; keep it hidden from the public profile
+- [ ] Add only confirmed service areas, hours, phone and the website link
+- [ ] Add real photos of her own work; ask real customers for reviews, and never write or buy them
+
+### 8.2 After each launch or domain change
+
+- [ ] Set `NEXT_PUBLIC_SITE_URL` in Vercel (Production) to the final `https://` address and redeploy
+- [ ] View the page source: the canonical link and `og:image` use that address
+- [ ] Paste the link into Facebook's Sharing Debugger and a real chat. Apps cache old previews, so a changed image can take time to appear
+- [ ] Test "Share this page" on a real iPhone and a real Android phone
 
 ## 9. Launch checklist (Phase 1)
 
@@ -113,10 +133,11 @@ The check can be selected in steps 2 and 3 only after CI has run once. Both sett
 - [ ] Turnstile and rate limits active; honeypot tested
 - [ ] Security headers present, CSP includes the GA domains (check with securityheaders.com)
 - [ ] Supabase keep-alive job and weekly encrypted backup running; one restore tested
-- [ ] Ivy and piping-bag assets in `public/images/`; favicon replaced with brand art
+- [ ] Ivy and piping-bag assets in `public/images/`
 - [ ] All placeholder copy and photos still clearly marked, or replaced with the owner's
 - [ ] axe clean; Lighthouse mobile ≥ 90 performance, 100 accessibility
 - [ ] No unexpected third-party requests before consent (check the browser's Network tab)
 - [ ] 2-step verification on every account (registrar, Vercel, Supabase, Resend, GitHub, owner's Google)
-- [ ] Sitemap submitted to Search Console
+- [ ] SEO steps done (§8.1 and §8.2)
+- [ ] Share images regenerated from the final design (architecture.md §12)
 - [ ] Owner has walked through the site on her own phone and approved it

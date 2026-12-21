@@ -86,6 +86,8 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 
 Adding another non-essential tool (Meta Pixel, embedded social feeds, YouTube embeds and the like) requires a decision log entry, a new category in the banner, a CSP update and a Privacy Policy update. Embed videos with privacy-enhanced modes and click-to-load.
 
+The "Share this page" button (FR-G8) needs none of this. It uses the phone's own share menu, loads nothing from third parties, and doesn't record who shares or where.
+
 ## 6. Photos and children
 
 - Photos in the gallery, blog and Instagram show **the treats**. People who can be identified, especially children, appear only with permission from them or their parent, recorded by the owner.

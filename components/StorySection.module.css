@@ -1,0 +1,55 @@
+.story {
+  background: var(--cream2);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: stretch;
+  margin-top: 36px;
+}
+.mission {
+  background: var(--sage);
+  border: 3px solid var(--deep);
+  border-radius: 22px;
+  padding: clamp(22px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  box-shadow:
+    12px 12px 0 var(--leaf),
+    var(--soft-shadow);
+}
+.mission:hover {
+  transform: translate(-3px, -3px);
+  box-shadow:
+    16px 16px 0 var(--leaf),
+    var(--soft-shadow-hover);
+}
+.mission h3 {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 36px;
+  color: var(--forest);
+  margin-bottom: 10px;
+}
+.mission p {
+  margin: 0 0 12px;
+}
+.learnMore {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission:hover {
+    transform: none;
+  }
+}

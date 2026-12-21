@@ -1,0 +1,60 @@
+/* Large wordmark: leaf swash + "Enchanted" + "Bakery" */
+.mark {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+}
+.swash {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  top: 20%;
+  height: 50%;
+  background: var(--leaf);
+  opacity: 0.7;
+  border-radius: 6px 14px 8px 18px;
+  filter: blur(1.5px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.en {
+  position: relative;
+  font-family: var(--brush);
+  color: var(--forest);
+  font-size: clamp(60px, 10vw, 128px);
+  line-height: 1;
+  display: block;
+}
+.bk {
+  position: relative;
+  font-family: var(--bold);
+  color: var(--forest);
+  font-size: clamp(34px, 5vw, 62px);
+  line-height: 1;
+  display: block;
+  margin-top: -0.12em;
+}
+/* Smaller size used on coming-soon pages */
+.soon .en {
+  font-size: clamp(54px, 8vw, 96px);
+}
+.soon .bk {
+  font-size: clamp(30px, 4vw, 48px);
+}
+
+/* Mini logo in the header and footer */
+.mini {
+  font-family: var(--brush);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--forest);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mini b {
+  font-family: var(--bold);
+  font-weight: 400;
+  font-size: 21px;
+  margin-left: 6px;
+  color: var(--deep);
+}

@@ -1,0 +1,47 @@
+.btn {
+  font: 800 16px var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 2px solid var(--honey);
+  background: var(--honey);
+  color: var(--on-honey);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--btn-shadow);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.btn:hover {
+  background: var(--honey-hover);
+  border-color: var(--honey-hover);
+  transform: translateY(-1px);
+}
+.btn.line {
+  background: transparent;
+  color: var(--deep);
+  border-color: var(--deep);
+}
+.btn.line:hover {
+  background: var(--deep);
+  color: var(--cream);
+}
+
+.group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.group.center {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover {
+    transform: none;
+  }
+}

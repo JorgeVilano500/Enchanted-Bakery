@@ -1,0 +1,14 @@
+/* Intentional exception to "tokens only": this band keeps the same colors in both themes. */
+.cta {
+  background: #cdbfe6;
+  color: #1d3a1d;
+  text-align: center;
+  overflow: hidden;
+}
+.cta h2 {
+  color: #004503;
+}
+.cta p {
+  max-width: 50ch;
+  margin: 12px auto 24px;
+}

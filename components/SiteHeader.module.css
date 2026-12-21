@@ -1,0 +1,38 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--cream);
+  border-bottom: 3px solid var(--deep);
+}
+.header .inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding-block: 8px;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.nav a {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 21px;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nav a:hover {
+  background: var(--blush);
+}
+.nav a[aria-current] {
+  background: var(--deep);
+  color: var(--cream);
+}

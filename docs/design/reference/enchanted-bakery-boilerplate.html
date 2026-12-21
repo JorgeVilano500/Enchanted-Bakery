@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+  ENCHANTED BAKERY — BOILERPLATE + BUILD GUIDE FOR AI CODING MODELS
+  Version 1 · December 2026
+================================================================================
+
+READ THIS FIRST
+---------------
+This one file is the source of truth for the Enchanted Bakery website design.
+It is a working static page: open it in a browser to see the approved design.
+Your job, when asked, is to rebuild it in Next.js (App Router) + TypeScript +
+React, keeping the look identical. Three.js may be added later for small
+decorative effects only; never for core content.
+
+Rules:
+  1. Do not change colors, fonts, layout order or copy unless the owner asks.
+     Every value below was chosen by the owner.
+  2. Keep each "COMPONENT:" block in this file as one React component.
+  3. Keep design tokens as CSS custom properties (or a Tailwind theme that
+     maps 1:1 to them). Never hard-code a hex value inside a component,
+     except the two noted exceptions in the CTA band.
+  4. Text marked "PLACEHOLDER" must stay clearly marked until the owner
+     supplies real copy or photos. Never invent testimonials, prices,
+     addresses or awards.
+  5. Support light and dark mode (prefers-color-scheme), and keep accent
+     colors light in dark mode (the owner rejected muddy dark reds).
+  6. Respect prefers-reduced-motion. Keep 44px minimum tap targets.
+
+BRAND SOURCE
+------------
+Business card: sage green card, forest green border, ivy vine corners,
+hand-drawn piping bag. Services: Custom Cakes, Cookies, Cupcakes,
+Stuffed Conchas. Contact: Enchantedbyjacki@gmail.com · (510) 927-6049.
+
+DESIGN TOKENS (see :root in <style>)
+------------------------------------
+  --cream      #fbf4e6  page background (owner's choice: warm cream)
+  --cream2     #fffaf1  cards, form, story band
+  --sage       #bfeaac  card green: hero, mission box, contact, coming soon
+  --leaf       #97c27f  watercolor swash behind "Enchanted", mission shadow
+  --forest     #2f6826  headings
+  --deep       #004503  borders (3px section borders), nav active, footer bg
+  --ink        #1d3a1d  body text
+  --blush      #f4cfcb  hover tints, "Coming soon" swash
+  --blush-deep #e8a9a3  offset shadows (hero photo, carousel focus, photo box)
+  --lavender   #cdbfe6  accent circles in photo placeholders, CTA band
+                        (owner picked lavender after rejecting dark red and
+                        cherry red; full opacity)
+  --honey      #e0a83e  ALL primary buttons (owner's choice), hover #c98f25
+  --on-honey   #2b1d05  text on honey buttons
+
+FONTS (Google Fonts, closest matches to the business card)
+----------------------------------------------------------
+  Caveat Brush     "Enchanted" wordmark, "Coming soon"        --brush
+  Kaushan Script   "Bakery" wordmark                          --bold
+  Dancing Script   nav, section titles, card titles, contacts --hand
+  Nunito           body text, buttons, form labels            --sans
+In Next.js load them with next/font/google and expose the same CSS variables.
+
+ASSETS
+------
+ivy-tl.png  top-left ivy corner    (same folder as this file; move to /public)
+ivy-br.png  bottom-right ivy       (same folder as this file; move to /public)
+piping.png  piping bag line art    (same folder as this file; move to /public)
+All three were cut from the business card image with a transparent
+background. In dark mode the piping bag is inverted (.ink-img filter).
+
+ROUTES / PAGES
+--------------
+This static file fakes routing with #hash. In Next.js use real routes:
+  /                   Home (Hero, Designs carousel, My story, CTA)
+  /contact            Contact us form page
+  /product-history    Coming soon   ("Browse history" button goes here)
+  /about              Coming soon   (nav label "My Story", Learn more)
+  /blogs              Coming soon
+  /faq                Coming soon
+  /privacy-policy     Coming soon
+  /delivery-process   Coming soon
+All Coming soon pages share ONE <ComingSoon title message /> component;
+the titles/messages are in the `soon` object in the script.
+
+SUGGESTED NEXT.JS STRUCTURE
+---------------------------
+  app/
+    layout.tsx            fonts, <SiteHeader/>, <SiteFooter/>, globals.css
+    globals.css           the :root tokens + base styles from this file
+    page.tsx              <Hero/> <DesignsCarousel/> <StorySection/> <ContactCta/>
+    contact/page.tsx      <ContactForm/> + contact info
+    [slug]/page.tsx       or one folder per page, each rendering <ComingSoon/>
+  components/
+    SiteHeader.tsx        logo + nav (client: usePathname for aria-current)
+    SiteFooter.tsx        two link columns + wordmark + copyright
+    Wordmark.tsx          swash + "Enchanted" + "Bakery" (size prop)
+    IvyCorners.tsx        the two absolutely positioned vines
+    Hero.tsx
+    PhotoPlaceholder.tsx  bordered frame w/ lavender + sage circles + tag
+    DesignsCarousel.tsx   'use client' — focus carousel (see below)
+    StorySection.tsx
+    ContactCta.tsx
+    ContactForm.tsx       'use client' — later: server action or API route
+    ComingSoon.tsx
+    Button.tsx            variants: "honey" (default) | "line"
+  data/
+    designs.ts            typed array: { id, icon, title, description, image? }
+    pages.ts              coming soon titles + messages
+  lib/
+    contact.ts            email + phone constants
+
+FOCUS CAROUSEL BEHAVIOR (owner's request, keep exactly)
+-------------------------------------------------------
+- One card centered and sharp; the cards directly left and right are
+  scaled to 0.8, blurred 3px, 60% opacity; all others hidden.
+- Loops in both directions. Honey-gold round arrow buttons on each side.
+- Clicking a blurred side card brings it to focus. Dots below; swipe on
+  touch (40px threshold); Left/Right arrow keys when focused.
+- Position math: pos = ((index - current + n) % n), wrap to -n/2..n/2.
+- Announce "Title, i of n" in an aria-live region.
+- In React: const [current, setCurrent] = useState(0); derive pos per card.
+
+SHADOWS (owner's request)
+-------------------------
+My story photo box: 12px 12px 0 blush-deep + soft 0 18px 36px green shadow.
+My mission box: same but the solid offset is --leaf. Both lift 3px on hover.
+
+CONTACT FORM
+------------
+Fields: name*, email*, phone, date needed, treat (select), message.
+Currently not connected: it shows a "not sent" note. When wiring it up,
+validate on the server, add spam protection, and never claim success
+before the backend confirms.
+================================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enchanted Bakery — boilerplate</title>
+<meta name="claude:search" content="A first-draft website for Enchanted Bakery, a small custom bakery, styled after its business card with sage and forest greens, warm cream, blush pink and honey gold buttons, ivy vines and a piping bag drawing. The homepage has a hero, a focus carousel of designs with the center one sharp and its neighbors blurred, a story section and a custom cake call to action; there is a contact form page and coming soon pages for the rest of the site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Kaushan+Script&family=Dancing+Script:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens (carry these into Next.js as CSS variables / Tailwind theme) ===== */
+:root{color-scheme:light dark;
+  --cream:light-dark(#fbf4e6,#14261a);     /* page background */
+  --cream2:light-dark(#fffaf1,#1b3222);    /* cards, form */
+  --sage:light-dark(#bfeaac,#1d3d22);      /* card background green */
+  --leaf:light-dark(#97c27f,#3f7a3a);      /* watercolor swash */
+  --forest:light-dark(#2f6826,#bfeaac);    /* headings */
+  --deep:light-dark(#004503,#d6f2c7);      /* borders, strong text */
+  --ink:light-dark(#1d3a1d,#e8f3e0);       /* body text */
+  --blush:light-dark(#f4cfcb,#5a3438);     /* frosting accent */
+  --blush-deep:light-dark(#e8a9a3,#e8a9a3);
+  --lavender:#cdbfe6;   /* accent circles, full opacity, same in both themes */
+  --honey:#e0a83e;                         /* buttons */
+  --honey-hover:#c98f25;
+  --on-honey:#2b1d05;
+  --brush:'Caveat Brush','Kaushan Script',cursive;
+  --bold:'Kaushan Script','Dancing Script',cursive;
+  --hand:'Dancing Script',cursive;
+  --sans:'Nunito',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+a{color:var(--deep)}
+img{max-width:100%;display:block}
+h1,h2,h3{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+:focus-visible{outline:3px solid var(--blush-deep);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+
+/* ===== Buttons ===== */
+.btn{font:800 16px var(--sans);display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:2px solid var(--honey);background:var(--honey);color:var(--on-honey);text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:var(--honey-hover);border-color:var(--honey-hover);transform:translateY(-1px)}
+.btn.line{background:transparent;color:var(--deep);border-color:var(--deep)}
+.btn.line:hover{background:var(--deep);color:var(--cream)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ===== Header ===== */
+header{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:3px solid var(--deep)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-block:8px}
+.mini{font-family:var(--brush);font-size:32px;line-height:1;color:var(--forest);text-decoration:none;white-space:nowrap}
+.mini b{font-family:var(--bold);font-weight:400;font-size:21px;margin-left:6px;color:var(--deep)}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{font-family:var(--hand);font-weight:700;font-size:21px;text-decoration:none;padding:6px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--blush)}
+nav a[aria-current]{background:var(--deep);color:var(--cream)}
+
+/* ===== Wordmark ===== */
+.mark{position:relative;display:inline-block;text-align:center}
+.mark .swash{position:absolute;left:-5%;right:-5%;top:20%;height:50%;background:var(--leaf);opacity:.7;border-radius:6px 14px 8px 18px;filter:blur(1.5px);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mark .en{position:relative;font-family:var(--brush);color:var(--forest);font-size:clamp(60px,10vw,128px);line-height:1;display:block}
+.mark .bk{position:relative;font-family:var(--bold);color:var(--forest);font-size:clamp(34px,5vw,62px);line-height:1;display:block;margin-top:-.12em}
+
+/* ===== Sections ===== */
+section{padding-block:clamp(56px,8vw,88px);position:relative}
+.band{border-bottom:3px solid var(--deep)}
+h2{font-family:var(--hand);font-weight:700;font-size:clamp(38px,5vw,52px);line-height:1.05;color:var(--forest);text-align:center}
+h2+.sub{text-align:center;max-width:58ch;margin:10px auto 36px}
+.note{font-size:13px;opacity:.75;margin-top:14px;text-align:center}
+.ivy-tl{position:absolute;top:0;left:0;width:clamp(120px,20vw,280px);pointer-events:none}
+.ivy-br{position:absolute;bottom:0;right:0;width:clamp(130px,22vw,300px);pointer-events:none}
+
+/* photo placeholder: swap for next/image later */
+.photo{position:relative;border:3px solid var(--deep);border-radius:22px;background:
+  radial-gradient(circle at 30% 25%,var(--lavender) 0 18%,transparent 19%),
+  radial-gradient(circle at 75% 70%,var(--sage) 0 22%,transparent 23%),var(--cream2);
+  display:grid;place-items:center;overflow:hidden;aspect-ratio:4/3}
+.photo .tag{position:absolute;left:12px;bottom:12px;font-size:13px;font-weight:700;background:var(--cream);border:1.5px solid var(--deep);border-radius:999px;padding:2px 10px}
+
+/* 1. Hero */
+.hero{background:var(--sage);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:min(74vh,640px)}
+.hero-copy{position:relative;text-align:center;display:grid;justify-items:center}
+.lede{font-family:var(--hand);font-weight:500;font-size:clamp(24px,2.6vw,32px);color:var(--deep);margin:22px 0 26px;max-width:24ch;line-height:1.25}
+.hero .btns{justify-content:center}
+.hero .photo{box-shadow:14px 14px 0 var(--blush-deep);background-color:var(--cream2)}
+.hero .photo img{width:44%}
+
+/* 2. Designs carousel */
+.designs{background:var(--cream)}
+.car{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.stage{display:grid;overflow:hidden;padding:16px 0 22px;touch-action:pan-y}
+.slide{grid-area:1/1;justify-self:center;width:min(400px,62%);background:var(--cream2);border:2px solid var(--deep);border-radius:22px;padding:14px;text-align:center;
+  transition:transform .45s cubic-bezier(.3,.7,.3,1),filter .45s,opacity .45s;opacity:0;pointer-events:none;transform:scale(.6);z-index:1}
+.slide[data-pos="0"]{opacity:1;transform:none;filter:none;z-index:3;pointer-events:auto;box-shadow:10px 10px 0 var(--blush-deep)}
+.slide[data-pos="-1"],.slide[data-pos="1"]{opacity:.6;filter:blur(3px) saturate(.8);z-index:2;pointer-events:auto;cursor:pointer}
+.slide[data-pos="-1"]{transform:translateX(-78%) scale(.8)}
+.slide[data-pos="1"]{transform:translateX(78%) scale(.8)}
+.slide[data-pos="-1"]:hover,.slide[data-pos="1"]:hover{opacity:.8;filter:blur(1.5px)}
+.slide .photo{border-width:2px;border-radius:14px;aspect-ratio:4/3}
+.slide .photo svg{width:42%;color:var(--forest)}
+.slide h3{font-family:var(--hand);font-weight:700;font-size:30px;color:var(--deep);margin:12px 0 2px}
+.slide p{margin:0 0 4px;font-size:15px}
+.arrow{width:52px;height:52px;border-radius:50%;border:2px solid var(--honey);background:var(--honey);color:var(--on-honey);font-size:24px;cursor:pointer;display:grid;place-items:center;z-index:4}
+.arrow:hover{background:var(--honey-hover)}
+.dots{display:flex;justify-content:center;gap:4px}
+.dots button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--deep);background:transparent}
+.dots button[aria-current]::after{background:var(--deep)}
+.view{display:flex;justify-content:center;margin-top:18px}
+
+/* 3. My story */
+.story{background:var(--cream2)}
+.story-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:stretch;margin-top:36px}
+.story .photo{aspect-ratio:auto;min-height:280px}
+.story .photo,.mission{transition:transform .2s,box-shadow .2s}
+.story .photo{box-shadow:12px 12px 0 var(--blush-deep),0 18px 36px light-dark(rgba(0,69,3,.18),rgba(0,0,0,.45))}
+.mission{box-shadow:12px 12px 0 var(--leaf),0 18px 36px light-dark(rgba(0,69,3,.18),rgba(0,0,0,.45))}
+.story .photo:hover,.mission:hover{transform:translate(-3px,-3px)}
+.story .photo:hover{box-shadow:16px 16px 0 var(--blush-deep),0 24px 44px light-dark(rgba(0,69,3,.22),rgba(0,0,0,.5))}
+.mission:hover{box-shadow:16px 16px 0 var(--leaf),0 24px 44px light-dark(rgba(0,69,3,.22),rgba(0,0,0,.5))}
+.story .photo img{width:36%}
+.mission{background:var(--sage);border:3px solid var(--deep);border-radius:22px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column}
+.mission h3{font-family:var(--hand);font-weight:700;font-size:36px;color:var(--forest);margin-bottom:10px}
+.mission p{margin:0 0 12px}
+.mission .btn{margin-top:auto;align-self:flex-start}
+
+/* 4. CTA */
+.cta{background:#cdbfe6;color:#1d3a1d;text-align:center;overflow:hidden}
+.cta h2{color:#004503}
+.cta p{max-width:50ch;margin:12px auto 24px}
+.cta .btns{justify-content:center}
+
+/* Contact page */
+.contact{background:var(--sage);overflow:hidden}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:start;position:relative}
+.contact h1{font-family:var(--hand);font-weight:700;font-size:clamp(40px,5vw,52px);line-height:1.05;color:var(--forest)}
+.info{list-style:none;padding:0;margin:24px 0}
+.info li{display:flex;gap:14px;align-items:center;margin-bottom:16px;font-family:var(--hand);font-size:25px;color:var(--deep);overflow-wrap:anywhere}
+.info svg{flex:none;width:44px;height:44px;color:var(--forest)}
+form{background:var(--cream2);border:3px solid var(--deep);border-radius:24px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;box-shadow:12px 12px 0 var(--blush-deep)}
+label{display:grid;gap:6px;font-weight:700;font-size:15px;color:var(--deep)}
+.full{grid-column:1/-1}
+input,select,textarea{font:16px var(--sans);color:var(--ink);background:var(--cream);border:2px solid var(--forest);border-radius:12px;padding:11px 12px;min-height:46px;width:100%}
+textarea{min-height:120px;resize:vertical}
+#sent{grid-column:1/-1;margin:0;font-family:var(--hand);font-size:22px;color:var(--forest);min-height:1em}
+
+/* Coming soon */
+.soon{background:var(--sage);min-height:calc(100vh - 220px);display:grid;place-items:center;text-align:center;overflow:hidden;padding:60px 16px}
+.soon .inner{position:relative;z-index:1}
+.cs{font-family:var(--brush);font-size:clamp(54px,9vw,104px);color:var(--deep);line-height:1;margin:28px 0 4px;position:relative;display:inline-block;isolation:isolate}
+.cs::before{content:"";position:absolute;inset:34% -6% 6%;background:var(--blush);border-radius:8px 16px 10px 20px;z-index:-1;filter:blur(1px)}
+.pg{font-family:var(--hand);font-weight:700;font-size:clamp(30px,4vw,42px);color:var(--forest);margin:0}
+.msg{max-width:42ch;margin:10px auto 24px}
+.pipe{width:100px;margin:0 auto 18px}
+.soon .btns{justify-content:center}
+
+/* Footer */
+footer{background:var(--deep);color:var(--cream);padding:40px 0 24px}
+footer a{color:var(--cream)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 40px}
+.cols ul{list-style:none;margin:0;padding:0}
+.cols li a{font-family:var(--hand);font-size:23px;text-decoration:none;display:inline-block;padding:4px 0}
+.cols li a:hover{color:var(--blush)}
+.legal{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1.5px solid var(--leaf);margin-top:24px;padding-top:18px}
+footer .mini,footer .mini b{color:var(--cream)}
+
+/* dark: lighten the line drawing */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ink-img{filter:invert(1) hue-rotate(180deg) brightness(1.5)}}
+:root[data-theme=dark] .ink-img{filter:invert(1) hue-rotate(180deg) brightness(1.5)}
+
+@media(max-width:860px){
+  .hero .wrap,.contact .wrap,.story-grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{padding-block:8px}
+  .slide{width:min(400px,72%)}
+  form{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){.car{gap:4px}.arrow{width:44px;height:44px;font-size:20px}.slide{width:76%}.slide[data-pos="-1"]{transform:translateX(-70%) scale(.8)}.slide[data-pos="1"]{transform:translateX(70%) scale(.8)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.story .photo:hover,.mission:hover{transform:none}}
+</style>
+</head>
+<body>
+<!-- COMPONENT: SiteHeader — sticky, cream bg, 3px deep border. Nav links map to Next.js <Link>; set aria-current on the active route. -->
+<header>
+  <div class="wrap">
+    <a class="mini" href="#home">Enchanted<b>Bakery</b></a>
+    <nav id="nav" aria-label="Main">
+      <a href="#home">Home</a><a href="#product-history">Product History</a><a href="#about">My Story</a><a href="#blogs">Blogs</a><a href="#contact">Contact Us</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<main data-view="home">
+  <!-- COMPONENT: Hero — sage band. Left: <Wordmark/> + lede + buttons (Contact us = honey, Browse history = line). Right: <PhotoPlaceholder/> with blush-deep offset shadow; replace with next/image cake photo when supplied. Includes <IvyCorners/>. -->
+  <section class="hero band">
+    <img class="ivy-tl" src="ivy-tl.png" alt="">
+    <img class="ivy-br" src="ivy-br.png" alt="">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 class="mark"><span class="swash"></span><span class="en">Enchanted</span><span class="bk">Bakery</span></h1>
+        <p class="lede">If you enjoy our cakes, you can contact us for your own custom cakes.</p>
+        <div class="btns">
+          <a class="btn" href="#contact">Contact us</a>
+          <a class="btn line" href="#product-history">Browse history</a>
+        </div>
+      </div>
+      <div class="photo"><img class="ink-img" src="piping.png" alt="Piping bag decorating a cake"><span class="tag">Cake photo goes here</span></div>
+    </div>
+  </section>
+
+  <!-- COMPONENT: DesignsCarousel (client) — focus carousel; see guide. Slides come from data/designs.ts. Icons are inline SVG line art; swap for photos later. -->
+  <section class="designs band">
+    <div class="wrap">
+      <h2>Check out our designs</h2>
+      <p class="sub">Custom cakes, cookies, cupcakes and stuffed conchas, all made to order.</p>
+      <div class="car">
+        <button class="arrow" id="prev" aria-label="Previous design">&larr;</button>
+        <div class="stage" id="track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Designs"></div>
+        <button class="arrow" id="next" aria-label="Next design">&rarr;</button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <p id="live" class="note" aria-live="polite" style="margin:0"></p>
+      <div class="view"><a class="btn" href="#product-history">View all designs</a></div>
+      <p class="note">Drawings stand in for photos. Descriptions are placeholder copy.</p>
+    </div>
+  </section>
+
+  <!-- COMPONENT: StorySection — photo box + My mission box, both with offset + drop shadows. Mission copy is PLACEHOLDER. -->
+  <section class="story band">
+    <div class="wrap">
+      <h2>My story</h2>
+      <div class="story-grid">
+        <div class="photo"><img class="ink-img" src="piping.png" alt=""><span class="tag">Baker photo goes here</span></div>
+        <div class="mission">
+          <h3>My mission</h3>
+          <p>Every cake starts with your celebration. I bake each order by hand, from the first sketch to the last swirl of frosting, so it feels like it was made just for you.</p>
+          <p class="note" style="text-align:left;margin:0 0 18px">Placeholder story. Replace with the baker's own words.</p>
+          <a class="btn" href="#about">Learn more</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPONENT: ContactCta — solid lavender band; text fixed dark green in both themes (intentional hard-coded exception). -->
+  <section class="cta band">
+    <div class="wrap">
+      <h2>Contact us for custom cakes</h2>
+      <p>Tell us the date, the occasion and the flavors you love. We'll get back to you with ideas and a quote.</p>
+      <div class="btns"><a class="btn" href="#contact">Contact form</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PAGE: /contact ================= -->
+<!-- COMPONENT: ContactForm (client) + contact info list. -->
+<main data-view="contact" hidden>
+  <section class="contact">
+    <img class="ivy-tl" src="ivy-tl.png" alt="">
+    <img class="ivy-br" src="ivy-br.png" alt="">
+    <div class="wrap">
+      <div>
+        <h1>Contact us form</h1>
+        <p>Custom cakes, cookies, cupcakes or stuffed conchas: send us the details and we'll reach out.</p>
+        <ul class="info">
+          <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="38" height="26" rx="2"/><path d="M5 12l19 14 19-14M5 36l14-12M43 36L29 24"/></svg><a href="mailto:Enchantedbyjacki@gmail.com">Enchantedbyjacki@gmail.com</a></li>
+          <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M17 13c2 0 3 4 3 5s-2 2-2 3 4 7 8 8c1 0 2-2 3-2s5 1 5 3-2 5-5 5c-8 0-16-9-16-17 0-3 2-5 4-5z" stroke-linejoin="round"/></svg><a href="tel:+15109276049">(510) 927-6049</a></li>
+        </ul>
+      </div>
+      <form id="f" novalidate>
+        <label>Name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label>Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
+        <label>Date needed<input id="f-date" name="date" type="date"></label>
+        <label class="full">What would you like?
+          <select id="f-treat" name="treat"><option>Custom cake</option><option>Cookies</option><option>Cupcakes</option><option>Stuffed conchas</option><option>A little of everything</option></select>
+        </label>
+        <label class="full">Tell us about it<textarea id="f-msg" name="message" placeholder="Occasion, servings, flavors, colors, theme..."></textarea></label>
+        <div class="full"><button class="btn" type="submit">Send inquiry</button></div>
+        <p id="sent" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ================= COMPONENT: ComingSoon (shared by every unfinished page) ================= -->
+<main data-view="soon" hidden>
+  <section class="soon">
+    <img class="ivy-tl" src="ivy-tl.png" alt="">
+    <img class="ivy-br" src="ivy-br.png" alt="">
+    <div class="inner">
+      <div class="mark"><span class="swash"></span><span class="en" style="font-size:clamp(54px,8vw,96px)">Enchanted</span><span class="bk" style="font-size:clamp(30px,4vw,48px)">Bakery</span></div>
+      <div><span class="cs">Coming soon</span></div>
+      <p class="pg" id="soon-name"></p>
+      <p class="msg" id="soon-msg"></p>
+      <img class="pipe ink-img" src="piping.png" alt="">
+      <div class="btns"><a class="btn" href="#home">Back to home</a><a class="btn line" href="#contact">Contact us</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- COMPONENT: SiteFooter — deep green; two link columns from the wireframe, wordmark, copyright. -->
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <ul><li><a href="#contact">Contact us</a></li><li><a href="#faq">FAQ</a></li><li><a href="#privacy-policy">Privacy policy</a></li><li><a href="#delivery-process">Delivery process</a></li></ul>
+      <ul><li><a href="#product-history">Product history</a></li><li><a href="#blogs">Blogs</a></li></ul>
+    </div>
+    <div class="legal">
+      <a class="mini" href="#home">Enchanted<b>Bakery</b></a>
+      <span>Copyright © 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Everything below becomes React state/props. The hash router is a stand-in for Next.js routes. */
+{
+const icons={
+ cake:'<path d="M14 58h68v18H14zM20 40h56v18H20z"/><path d="M20 48c6 5 10-5 16 0s10-5 16 0 10-5 16 0 6 0 8-2"/><path d="M8 76h80"/><path d="M48 40V26"/><path d="M48 18c-3 3-3 6 0 8 3-2 3-5 0-8z"/>',
+ cookie:'<circle cx="48" cy="48" r="32"/><circle cx="37" cy="38" r="3.5"/><circle cx="58" cy="34" r="3"/><circle cx="56" cy="56" r="3.5"/><circle cx="38" cy="60" r="3"/><circle cx="48" cy="47" r="2.5"/>',
+ cupcake:'<path d="M26 50h44l-6 30H32z"/><path d="M36 50l2 30M48 50v30M60 50l-2 30"/><path d="M24 50c-4-10 6-16 12-14 0-10 10-14 16-10 6-6 18 0 14 10 8 0 10 10 4 14"/><circle cx="50" cy="20" r="4"/>',
+ concha:'<path d="M14 58c0-18 16-30 34-30s34 12 34 30c0 6-4 10-10 10H24c-6 0-10-4-10-10z"/><path d="M48 30v36M34 34l6 32M62 34l-6 32M24 44l10 22M72 44l-10 22M18 54h60"/>'
+};
+const designs=[
+ ['cake','Custom Cakes','Celebration cakes built around your theme and flavors.'],
+ ['cookie','Cookies','Decorated cookies by the dozen or as party favors.'],
+ ['cupcake','Cupcakes','Swirled and piped to match the party.'],
+ ['concha','Stuffed Conchas','Pan dulce filled with cream and seasonal flavors.']
+];
+const track=document.getElementById('track'),dots=document.getElementById('dots'),live=document.getElementById('live');
+track.innerHTML=designs.map((d,i)=>`<article class="slide" data-i="${i}"><div class="photo"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[d[0]]}</svg></div><h3>${d[1]}</h3><p>${d[2]}</p></article>`).join('');
+dots.innerHTML=designs.map((d,i)=>`<button type="button" data-i="${i}" aria-label="Show ${d[1]}"></button>`).join('');
+const slides=[...track.children],n=slides.length;let cur=0;
+function show(i){
+  cur=(i+n)%n;
+  slides.forEach((s,k)=>{let p=(k-cur+n)%n;if(p>n/2)p-=n;s.dataset.pos=Math.abs(p)<=1?p:'x';s.setAttribute('aria-hidden',p!==0)});
+  [...dots.children].forEach((b,k)=>k===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  live.textContent=designs[cur][1]+', '+(cur+1)+' of '+n;
+}
+document.getElementById('prev').addEventListener('click',()=>show(cur-1));
+document.getElementById('next').addEventListener('click',()=>show(cur+1));
+track.addEventListener('click',e=>{const s=e.target.closest('.slide');if(s&&s.dataset.pos!=='0')show(+s.dataset.i)});
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1)}if(e.key==='ArrowRight'){e.preventDefault();show(cur+1)}});
+let x0=null;
+track.addEventListener('pointerdown',e=>{x0=e.clientX});
+track.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1))});
+show(0);
+
+const soon={
+ 'product-history':['Product History','A look back at every cake, cookie and concha we have made is on its way.'],
+ about:['My Story','The story behind Enchanted Bakery is still rising.'],
+ blogs:['Blogs','Recipes, behind-the-scenes and baking notes are coming.'],
+ faq:['FAQ','Answers to your most common questions are being whipped up.'],
+ 'privacy-policy':['Privacy Policy','Our privacy policy will be posted here soon.'],
+ 'delivery-process':['Delivery Process','How pickup and delivery work will be explained here soon.']
+};
+const views=[...document.querySelectorAll('main[data-view]')];
+function route(){
+  const h=location.hash.slice(1)||'home';
+  const v=soon[h]?'soon':(h==='contact'?'contact':'home');
+  for(const m of views)m.hidden=m.dataset.view!==v;
+  if(v==='soon'){document.getElementById('soon-name').textContent=soon[h][0];document.getElementById('soon-msg').textContent=soon[h][1]}
+  const cur=v==='home'?'home':h;
+  for(const a of document.querySelectorAll('#nav a'))a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+document.getElementById('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=document.getElementById('f-name').value.trim(),m=document.getElementById('f-email').value.trim();
+  document.getElementById('sent').textContent=!n||!m?'Please add your name and email.':'Thanks, '+n+'! This preview form is not connected yet, so nothing was sent.';
+});
+}
+</script>
+</body>
+</html>

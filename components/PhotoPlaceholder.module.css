@@ -1,0 +1,75 @@
+/* Bordered frame with lavender + sage circles. Swap for a real photo later. */
+.photo {
+  position: relative;
+  border: 3px solid var(--deep);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 30% 25%, var(--lavender) 0 18%, transparent 19%),
+    radial-gradient(circle at 75% 70%, var(--sage) 0 22%, transparent 23%),
+    var(--cream2);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+}
+.tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--cream);
+  border: 1.5px solid var(--deep);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.photo img {
+  height: auto;
+}
+
+/* Hero: blush offset shadow, art at 44% */
+.photo.hero {
+  box-shadow: 14px 14px 0 var(--blush-deep);
+  background-color: var(--cream2);
+}
+.photo.hero img {
+  width: 44%;
+}
+
+/* My story: stretches to the mission box, lifts on hover */
+.photo.story {
+  aspect-ratio: auto;
+  min-height: 280px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  box-shadow:
+    12px 12px 0 var(--blush-deep),
+    var(--soft-shadow);
+}
+.photo.story:hover {
+  transform: translate(-3px, -3px);
+  box-shadow:
+    16px 16px 0 var(--blush-deep),
+    var(--soft-shadow-hover);
+}
+.photo.story img {
+  width: 36%;
+}
+
+/* Carousel card */
+.photo.slide {
+  border-width: 2px;
+  border-radius: 14px;
+  aspect-ratio: 4/3;
+}
+.photo.slide svg {
+  width: 42%;
+  color: var(--forest);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo.story:hover {
+    transform: none;
+  }
+}

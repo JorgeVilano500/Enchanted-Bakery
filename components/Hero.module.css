@@ -1,0 +1,33 @@
+.hero {
+  background: var(--sage);
+  overflow: hidden;
+}
+.hero .inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  min-height: min(74vh, 640px);
+}
+.copy {
+  position: relative;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+.lede {
+  font-family: var(--hand);
+  font-weight: 500;
+  font-size: clamp(24px, 2.6vw, 32px);
+  color: var(--deep);
+  margin: 22px 0 26px;
+  max-width: 24ch;
+  line-height: 1.25;
+}
+
+@media (max-width: 860px) {
+  .hero .inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 8px;
+  }
+}

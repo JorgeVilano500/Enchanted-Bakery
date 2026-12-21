@@ -1,0 +1,16 @@
+.tl,
+.br {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+.tl {
+  top: 0;
+  left: 0;
+  width: clamp(120px, 20vw, 280px);
+}
+.br {
+  bottom: 0;
+  right: 0;
+  width: clamp(130px, 22vw, 300px);
+}

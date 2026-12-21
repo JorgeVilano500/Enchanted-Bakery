@@ -1,0 +1,199 @@
+# Architecture
+
+Status: Draft v0.1 · Last updated 2026-12-17
+Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [deployment.md](deployment.md)
+
+## 1. Stack
+
+| Layer | Choice | Status |
+|---|---|---|
+| Framework | Next.js **16.5.3**, App Router, Turbopack | **Decided** (installed) |
+| UI | React **19.3.1** | **Decided** (installed) |
+| Language | TypeScript 5, `strict: true` | **Decided** (installed) |
+| Styling | Tailwind CSS **4.3.3** (CSS-first config, loaded via `@tailwindcss/turbopack`) mapped to the design tokens | **Decided** (installed) / mapping Proposed (D-13) |
+| Lint | ESLint 10 with `eslint-config-next` core-web-vitals and TypeScript configs; run `eslint`, not `next lint` | **Decided** (installed) |
+| Fonts | `next/font/google`: Caveat Brush, Kaushan Script, Dancing Script, Nunito (self-hosted at build) | **Decided** (design) |
+| Validation | Zod | Proposed (D-14) |
+| Database, auth, files | Supabase: Postgres, Auth, Storage (free plan to start) | **Decided** (D-03) |
+| Blog authoring | Built-in owner admin; posts stored as Markdown in Supabase | **Decided** (D-02) |
+| Email | Resend (free tier) | Proposed (D-05) |
+| Spam | Cloudflare Turnstile, honeypot, rate limits | Proposed (D-06) |
+| Analytics | Google Analytics 4, loaded only after cookie consent | **Decided** (D-07) |
+| Hosting | Netlify free plan; fallback Vercel Pro | Proposed (D-04; budget $0 **Decided**) |
+| Languages | English; Spanish-ready (§10) | **Decided** (D-08) |
+| 3D | Three.js, later, decorative only (§9) | Not yet |
+
+`next.config.ts` already sets `cacheComponents: true`, `partialPrefetching: true` and `experimental.agentFeedback: true`. Keep them. Don't remove or add config flags without saying why in the PR. Netlify lists Cache Components as supported through its Next.js adapter; **confirm this with a test deploy of the starter before building features** (deployment.md §2).
+
+### Note for AI models
+
+Next.js 16.5 and React 19.3 may be newer than your training data. Before using an API you aren't sure about, check the official Next.js docs for version 16. If `node_modules/next/dist/docs/` exists, read the relevant guide there. Specifically:
+
+- **Use** the App Router only. No `pages/`, `getServerSideProps`, `getStaticProps` or `next/router`.
+- **`proxy.ts`** replaces `middleware.ts` in Next.js 16 (export a function named `proxy`). It's for redirects and coarse gating only, never the only auth check (Security.md §3).
+- **`params` and `searchParams` are Promises**: `const { slug } = await params`. Use the global `PageProps<'/blogs/[slug]'>` and `LayoutProps<'/'>` helper types.
+- **Cache Components is on.** Cache with the `"use cache"` directive plus `cacheLife()` and `cacheTag()` from `next/cache`. Invalidate with `updateTag()` (inside Server Actions) or `revalidateTag(tag, profile)`. Don't use the legacy segment exports `dynamic`, `revalidate` or `fetchCache`.
+- With Cache Components, reading runtime data (`cookies()`, `headers()`, `searchParams`, the signed-in user) must happen inside a `<Suspense>` boundary, or the build fails.
+- Forms use Server Actions with React 19 `useActionState` / `useFormStatus`.
+
+## 2. Rendering and caching by route
+
+| Route | Rendering | Cache / invalidation |
+|---|---|---|
+| `/`, coming-soon pages, `/contact` shell | Static (prerendered) | Rebuilt on deploy |
+| `/blogs`, `/blogs/[slug]`, `/product-history` | Static shell with `"use cache"` data | `cacheTag('posts')`, `cacheTag('post:<slug>')`, `cacheTag('gallery')`; the owner's publish/edit actions call `updateTag` |
+| `/admin/**` | Dynamic, per request, behind auth | Never cached |
+| `/account/**` | Dynamic, per request, behind auth | Never cached |
+
+**Never put anything user-specific inside `"use cache"`.** Cached output is shared by every visitor.
+
+Client components (`'use client'`) only where interaction needs them: `DesignsCarousel`, `ContactForm`, the active-link part of `SiteHeader` (needs `usePathname`), admin editors, the message composer. Keep these components small, so pages stay server-rendered.
+
+## 3. Folder structure (target)
+
+Follows the boilerplate's suggested structure, extended for later phases. Create folders when the work needs them, not ahead of time.
+
+```
+app/
+  layout.tsx                  <html>, fonts (next/font), globals.css, metadata defaults
+  globals.css                 :root tokens + Tailwind @theme mapping + base styles
+  not-found.tsx               404 in coming-soon style
+  sitemap.ts  robots.ts
+  (site)/                     public pages, wrapped in SiteHeader + SiteFooter
+    layout.tsx
+    page.tsx                  Home: <Hero/> <DesignsCarousel/> <StorySection/> <ContactCta/>
+    contact/page.tsx
+    contact/actions.ts        submitInquiry (Server Action)
+    product-history/page.tsx  <ComingSoon/> until Phase 2
+    about/page.tsx            <ComingSoon/> until Phase 2
+    blogs/page.tsx            <ComingSoon/> until Phase 2
+    blogs/[slug]/page.tsx     Phase 2
+    blogs/rss.xml/route.ts    Phase 2
+    faq/page.tsx  privacy-policy/page.tsx  delivery-process/page.tsx
+  (auth)/sign-in/page.tsx     Phase 2–3
+  (admin)/admin/              Phase 2, owner only; layout calls requireOwner()
+  (account)/account/          Phase 3, customers; layout calls requireUser()
+components/                   each with a co-located *.module.css (code_style.md §5)
+  Built (homepage): SiteHeader (+ NavLinks, client)  SiteFooter  Wordmark (+ MiniLogo)
+                    IvyCorners  PhotoPlaceholder  TreatIcon  Button (+ ButtonGroup)  Hero
+                    DesignsSection (+ DesignsCarousel, client)  StorySection  ContactCta
+  Planned:          ContactForm  ComingSoon  ConsentBanner  Analytics
+  blog/  gallery/  admin/  account/      (later phases)
+content/
+  en/                         ALL user-facing copy, typed (replaces the boilerplate's data/ folder; §10)
+    designs.ts                { id, icon, title, description, image? }[]
+    pages.ts                  coming-soon titles and messages
+    home.ts  contact.ts  common.ts  emails.ts
+lib/
+  contact.ts                  public email and phone constants
+  carousel.ts                 pure position math (unit-tested)
+  validation/                 Zod schemas shared by form and action
+  db/                         server-only database clients
+  auth/                       getSession, requireUser, requireOwner
+  email/                      send helpers and templates
+public/images/                ivy-tl.png, ivy-br.png, piping.png, photos
+supabase/migrations/          SQL migrations (Supabase CLI)
+tests/e2e/                    Playwright specs
+docs/                         these docs
+```
+
+The six coming-soon routes are separate folders (not one `[slug]` catch-all), so each can be replaced on its own.
+
+## 4. Key flows
+
+### 4.1 Contact form submission (Phase 1)
+
+```
+ContactForm (client) ──form action──▶ submitInquiry (Server Action, contact/actions.ts)
+  1. Parse FormData with the shared Zod schema        → field errors? return { ok:false, fieldErrors }
+  2. Honeypot filled?                                 → pretend success, store nothing, log a counter
+  3. Verify Turnstile token with Cloudflare           → fail? return { ok:false, error }
+  4. Rate limit (per email + per hashed IP)           → over? return { ok:false, error }
+  5. INSERT inquiry (status 'new')                    → fail? return { ok:false, error } with email/phone fallback
+  6. Send owner notification (Reply-To: customer)     → fail? log it; the inquiry is still saved
+  7. return { ok:true }                               → only now does the UI show "Thanks"
+```
+
+### 4.2 Owner publishes a post (Phase 2)
+
+Admin editor, then a Server Action: `requireOwner()`, validate, upsert the post, `updateTag('posts')` and `updateTag('post:<slug>')`. The public page updates on the next request.
+
+### 4.3 Customer message (Phase 3)
+
+See customer-accounts.md §5. Server Action: `requireUser()`, confirm the user owns the inquiry, insert the message, then notify the owner (batched).
+
+## 5. Data model (Proposed; Supabase Postgres, D-03)
+
+Postgres. All tables have `id uuid primary key default gen_random_uuid()`, `created_at timestamptz default now()`, and `updated_at` where rows change. Row Level Security is **on for every table** (Security.md §4).
+
+| Table | Phase | Columns (besides id and timestamps) |
+|---|---|---|
+| `profiles` | 2 | `user_id` (auth user, unique), `role` (`owner` \| `customer`), `full_name`, `phone`, `blocked_at` |
+| `inquiries` | 1 | `customer_id` (nullable auth user ID, filled when a signed-in customer claims it in Phase 3), `name`, `email` (stored lowercase), `phone`, `date_needed` (date), `treat` (enum: `custom_cake`, `cookies`, `cupcakes`, `stuffed_conchas`, `assortment`), `message` (≤ 5000 chars), `status` (enum: `new`, `replied`, `quoted`, `booked`, `completed`, `declined`, `cancelled`), `archived_at`, `last_activity_at` |
+| `inquiry_notes` | 2 | `inquiry_id`, `body`. Owner-only private notes |
+| `messages` | 3 | `inquiry_id`, `author_user_id`, `author_role`, `body` (≤ 5000), `read_by_owner_at`, `read_by_customer_at` |
+| `attachments` | 3 | `inquiry_id`, `message_id`, `storage_path`, `mime_type`, `byte_size`, `width`, `height`, `uploaded_by` |
+| `posts` | 2 | `slug` (unique per locale), `locale` (default `'en'`), `title`, `excerpt`, `body_md`, `cover_path`, `cover_alt`, `tags` (text[]), `status` (`draft` \| `published`), `published_at`, `seo_title`, `seo_description` |
+| `gallery_items` | 2 | `title`, `category`, `description`, `image_path`, `image_alt`, `made_on`, `featured`, `sort_order`, `published` |
+| `consents` | 1 | `email`, `user_id` (nullable), `purpose` (`photo_feature` \| `marketing_email`), `granted` (bool), `policy_version`, `source` |
+| `rate_limits` | 1 | `key` (e.g. `inquiry:email:<hash>`), `window_start`, `count` |
+
+Storage buckets: `public-media` (blog and gallery images; public read; owner write) and `inquiry-attachments` (private; signed URLs only; Phase 3).
+
+## 6. Server-side conventions
+
+- Every mutation is a Server Action (or a Route Handler for webhooks/RSS). It runs these steps in order: **authenticate, authorize, validate, act, invalidate cache, return a typed result**. See the pattern in code_style.md §4.
+- Database and email clients live in `lib/` modules that start with `import 'server-only'`.
+- Server Actions are public HTTP endpoints. Anyone can call them with any input, so each one checks auth and input itself.
+- Errors the user can fix come back as `{ ok: false, … }`. Unexpected errors are logged without personal data, and the user sees a generic message.
+
+## 7. Environment variables (Proposed)
+
+| Name | Where | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | client + server | Canonical URLs, emails, sitemap |
+| `NEXT_PUBLIC_SUPABASE_URL` | client + server | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | client + server | Public key (RLS-restricted); older projects call it the "anon" key |
+| `SUPABASE_SECRET_KEY` | **server only** | Bypasses RLS. Used only after the server has validated the request; older name "service_role" |
+| `RESEND_API_KEY` | **server only** | Sends email |
+| `EMAIL_FROM` | server | e.g. `Enchanted Bakery <hello@{domain}>` (needs D-09) |
+| `INQUIRY_NOTIFY_TO` | server | Owner's inbox for notifications |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | client | Turnstile widget |
+| `TURNSTILE_SECRET_KEY` | **server only** | Turnstile verification |
+| `IP_HASH_SALT` | **server only** | Hash IPs for rate limiting; raw IPs are never stored |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | client | Google Analytics 4 ID (`G-…`). Unset in local and preview, so those environments never send analytics |
+
+Rules: only `NEXT_PUBLIC_*` values reach the browser, so a secret never gets that prefix. Keep `.env.example` with names only (no values) in git; `.env*` files are already gitignored.
+
+## 8. Images and media
+
+- Use `next/image` for all photos, with explicit `sizes` and real `alt` text. Configure `images.remotePatterns` for the storage domain.
+- The owner uploads originals. The server re-encodes them to WebP/JPEG at 2560px max on the longest side and strips EXIF data, including GPS (Security.md §6).
+- Decorative art (ivy, piping bag) gets `alt=""`.
+
+## 9. Three.js (later)
+
+Decorative only: sparkles, floating sprinkles and the like. Never put content, navigation or text inside a canvas. Load it with a dynamic import in a small client component, mark it `aria-hidden`, skip it entirely under `prefers-reduced-motion` and on low-power devices, and keep it out of the LCP path. Needs a decision log entry before it's added.
+
+## 10. Spanish-ready (D-08)
+
+English only at launch, but nothing should need a rewrite when Spanish arrives:
+
+- **All user-facing copy lives in `content/en/`** as typed `as const` modules: page text, form labels and errors, carousel cards, coming-soon messages, email templates. Components import copy from there; they don't hard-code sentences. Spanish later adds `content/es/` with the same types, so a missing translation is a type error.
+- Format dates and numbers with `Intl.DateTimeFormat` / `Intl.NumberFormat` and a `locale` argument (today always `'en-US'`), never by hand.
+- `<html lang="en">` comes from one place (the root layout).
+- Database: `posts` gets a `locale` column (default `'en'`) from the start. Gallery translations are decided later.
+- URL plan when Spanish ships: English URLs stay unprefixed (`/contact`); Spanish lives under `/es/...`. Routes move under `app/[lang]/`, and `proxy.ts` rewrites unprefixed paths to `en` internally, with `hreflang` alternates added. **Don't build this now**; just don't block it.
+- No i18n library until Spanish work starts.
+
+## 11. Analytics (D-07)
+
+- Google Analytics 4 via a small client component (`components/Analytics.tsx`), rendered **only when consent is granted** (privacy-consent.md §5). Use `@next/third-parties/google` or `next/script`. Nothing from Google loads before Accept.
+- Rendered only on public pages, never in `/admin`, `/account` or `/sign-in`.
+- Events: automatic page views; `generate_lead` after an inquiry is saved (parameter: `treat` only); `contact_click` on `mailto:`/`tel:` links; `cta_click` on blog "Order something like this". **Never send names, emails, phones, message text or inquiry IDs to GA.**
+- Skipped entirely when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is unset (local, preview, tests).
+
+## 12. Open questions
+
+- D-05: Resend (proposed) or another email provider?
+- D-06: Turnstile (proposed) or another bot check?

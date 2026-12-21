@@ -1,0 +1,156 @@
+/*
+ * Enchanted Bakery: global styles.
+ * Ported 1:1 from docs/design/reference/enchanted-bakery-boilerplate.html.
+ *
+ * Tailwind is loaded WITHOUT its preflight reset on purpose: the approved design
+ * relies on browser defaults (h1 bold, paragraph margins, list and button styles).
+ * Theme tokens and utilities are still available for new work.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-*: initial; /* only brand colors exist as utilities */
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-cream2: var(--cream2);
+  --color-sage: var(--sage);
+  --color-leaf: var(--leaf);
+  --color-forest: var(--forest);
+  --color-deep: var(--deep);
+  --color-ink: var(--ink);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-lavender: var(--lavender);
+  --color-honey: var(--honey);
+  --color-honey-hover: var(--honey-hover);
+  --color-on-honey: var(--on-honey);
+  --font-brush: var(--brush);
+  --font-bold: var(--bold);
+  --font-hand: var(--hand);
+  --font-sans: var(--sans);
+}
+
+/* ===== Design tokens (design_system.md §2) ===== */
+:root {
+  color-scheme: light dark;
+  --cream: light-dark(#fbf4e6, #14261a); /* page background */
+  --cream2: light-dark(#fffaf1, #1b3222); /* cards, form */
+  --sage: light-dark(#bfeaac, #1d3d22); /* card background green */
+  --leaf: light-dark(#97c27f, #3f7a3a); /* watercolor swash */
+  --forest: light-dark(#2f6826, #bfeaac); /* headings */
+  --deep: light-dark(#004503, #d6f2c7); /* borders, strong text */
+  --ink: light-dark(#1d3a1d, #e8f3e0); /* body text */
+  --blush: light-dark(#f4cfcb, #5a3438); /* frosting accent */
+  --blush-deep: light-dark(#e8a9a3, #e8a9a3);
+  --lavender: #cdbfe6; /* full opacity, same in both themes */
+  --honey: #e0a83e; /* all primary buttons */
+  --honey-hover: #c98f25;
+  --on-honey: #2b1d05;
+  /* Button lift, measured from the approved homepage screenshot */
+  --btn-shadow: 0 2px 0 rgba(0, 69, 3, 0.2), 0 4px 10px rgba(0, 69, 3, 0.22);
+  /* Soft drop shadow under the story photo and mission boxes */
+  --soft-shadow: 0 18px 36px light-dark(rgba(0, 69, 3, 0.18), rgba(0, 0, 0, 0.45));
+  --soft-shadow-hover: 0 24px 44px light-dark(rgba(0, 69, 3, 0.22), rgba(0, 0, 0, 0.5));
+
+  /* next/font exposes --font-*; the role names below are what components use */
+  --brush: var(--font-caveat-brush), var(--font-kaushan-script), cursive;
+  --bold: var(--font-kaushan-script), var(--font-dancing-script), cursive;
+  --hand: var(--font-dancing-script), cursive;
+  --sans: var(--font-nunito), system-ui, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ===== Base ===== */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding-top: 80px;
+}
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  overflow-x: clip;
+}
+a {
+  color: var(--deep);
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--blush-deep);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ===== Shared layout pieces ===== */
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+section {
+  padding-block: clamp(56px, 8vw, 88px);
+  position: relative;
+}
+.band {
+  border-bottom: 3px solid var(--deep);
+}
+h2 {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(38px, 5vw, 52px);
+  line-height: 1.05;
+  color: var(--forest);
+  text-align: center;
+}
+h2 + .sub {
+  text-align: center;
+  max-width: 58ch;
+  margin: 10px auto 36px;
+}
+.note {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* Dark mode: lighten dark line drawings such as the piping bag */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ink-img {
+    filter: invert(1) hue-rotate(180deg) brightness(1.5);
+  }
+}
+:root[data-theme='dark'] .ink-img {
+  filter: invert(1) hue-rotate(180deg) brightness(1.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

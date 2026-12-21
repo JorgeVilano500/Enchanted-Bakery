@@ -1,0 +1,42 @@
+.footer {
+  background: var(--deep);
+  color: var(--cream);
+  padding: 40px 0 24px;
+}
+.footer a {
+  color: var(--cream);
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px 40px;
+}
+.cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cols li a {
+  font-family: var(--hand);
+  font-size: 23px;
+  text-decoration: none;
+  display: inline-block;
+  padding: 4px 0;
+}
+.cols li a:hover {
+  color: var(--blush);
+}
+.legal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1.5px solid var(--leaf);
+  margin-top: 24px;
+  padding-top: 18px;
+}
+.footer .logo,
+.footer .logo b {
+  color: var(--cream);
+}

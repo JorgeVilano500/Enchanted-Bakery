@@ -1,0 +1,149 @@
+/* Focus carousel (design_system.md §6): one sharp card, blurred neighbours, others hidden. */
+.car {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.stage {
+  display: grid;
+  overflow: hidden;
+  padding: 16px 0 22px;
+  touch-action: pan-y;
+}
+.slide {
+  grid-area: 1/1;
+  justify-self: center;
+  width: min(400px, 62%);
+  background: var(--cream2);
+  border: 2px solid var(--deep);
+  border-radius: 22px;
+  padding: 14px;
+  text-align: center;
+  transition:
+    transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1),
+    filter 0.45s,
+    opacity 0.45s;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.6);
+  z-index: 1;
+}
+.slide[data-pos='0'] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  z-index: 3;
+  pointer-events: auto;
+  box-shadow: 10px 10px 0 var(--blush-deep);
+}
+.slide[data-pos='-1'],
+.slide[data-pos='1'] {
+  opacity: 0.6;
+  filter: blur(3px) saturate(0.8);
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.slide[data-pos='-1'] {
+  transform: translateX(-78%) scale(0.8);
+}
+.slide[data-pos='1'] {
+  transform: translateX(78%) scale(0.8);
+}
+.slide[data-pos='-1']:hover,
+.slide[data-pos='1']:hover {
+  opacity: 0.8;
+  filter: blur(1.5px);
+}
+.slide h3 {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 30px;
+  color: var(--deep);
+  margin: 12px 0 2px;
+}
+.slide p {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.arrow {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--honey);
+  background: var(--honey);
+  color: var(--on-honey);
+  font-size: 24px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+}
+.arrow:hover {
+  background: var(--honey-hover);
+}
+/* Thin arrow glyph, sized and offset to match the approved screenshot */
+.arrow svg {
+  width: 0.625em;
+  height: 0.2917em;
+  overflow: visible;
+  transform: translateY(0.145em);
+}
+/* Mirrored, nudged left so both glyphs occupy the same box as in the screenshot */
+.arrow.next svg {
+  transform: translate(-0.02em, 0.145em) scaleX(-1);
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.dots button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.dots button::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--deep);
+  background: transparent;
+}
+.dots button[aria-current]::after {
+  background: var(--deep);
+}
+
+@media (max-width: 860px) {
+  .slide {
+    width: min(400px, 72%);
+  }
+}
+@media (max-width: 520px) {
+  .car {
+    gap: 4px;
+  }
+  .arrow {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+  .slide {
+    width: 76%;
+  }
+  .slide[data-pos='-1'] {
+    transform: translateX(-70%) scale(0.8);
+  }
+  .slide[data-pos='1'] {
+    transform: translateX(70%) scale(0.8);
+  }
+}

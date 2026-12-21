@@ -1,0 +1,8 @@
+.designs {
+  background: var(--cream);
+}
+.view {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}

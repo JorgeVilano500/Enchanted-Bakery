@@ -1,0 +1,34 @@
+export type NavLink = { href: string; label: string };
+
+export const site = {
+  name: 'Enchanted Bakery',
+  description:
+    'Custom cakes, cookies, cupcakes and stuffed conchas, all made to order by Enchanted Bakery.',
+  wordmark: { first: 'Enchanted', second: 'Bakery' },
+} as const;
+
+export const mainNav: readonly NavLink[] = [
+  { href: '/', label: 'Home' },
+  { href: '/product-history', label: 'Product History' },
+  { href: '/about', label: 'My Story' },
+  { href: '/blogs', label: 'Blogs' },
+  { href: '/contact', label: 'Contact Us' },
+];
+
+export const mainNavLabel = 'Main';
+
+/** Two columns, as in the wireframe. */
+export const footerNav: readonly (readonly NavLink[])[] = [
+  [
+    { href: '/contact', label: 'Contact us' },
+    { href: '/faq', label: 'FAQ' },
+    { href: '/privacy-policy', label: 'Privacy policy' },
+    { href: '/delivery-process', label: 'Delivery process' },
+  ],
+  [
+    { href: '/product-history', label: 'Product history' },
+    { href: '/blogs', label: 'Blogs' },
+  ],
+];
+
+export const copyright = (year: number) => `Copyright © ${year}`;

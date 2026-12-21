@@ -211,7 +211,7 @@ English only at launch, but nothing should need a rewrite when Spanish arrives:
 - **Robots**: allows everything. Add `/admin`, `/account` and `/sign-in` as disallowed when they ship. Vercel already sends `noindex` on preview deployments.
 - **Structured data**: `WebSite` and `Bakery` on the homepage, limited to facts the page shows. `areaServed` is the San Francisco Bay Area (Q-01), spelled out because other regions share the name. Add email and phone once a public page displays them. No address is published; a future admin setting will control that (D-19, PRD FR-A5). Google's local-business results require an address, so this data alone doesn't qualify for them.
 
-**Sharing.** `ShareButton` reads the current page's own tags (`og:title`, `og:description`, canonical link, and `<meta name="share-screenshot">`), so new pages need no changes to it. It downloads the screenshot when the button is about to scroll into view, and only if the browser can share files. It never waits for the download after a tap: Safari refuses to open the share sheet once other async work has run.
+**Sharing.** `ShareButton` reads the current page's own tags (`og:title`, `og:description`, canonical link, and `<meta name="share-screenshot">`), so new pages need no changes to it. It downloads the screenshot when the button is about to scroll into view, and only if the browser can share files. It never waits for the download after a tap: Safari refuses to open the share sheet once other async work has run. For the same reason, a refused image can't be followed by a link-only share in the same tap, because each share attempt uses up the tap.
 
 **Two images per page**, both made from the real page by `npm run share:images`:
 

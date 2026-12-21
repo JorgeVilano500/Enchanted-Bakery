@@ -46,6 +46,10 @@ function ShareControl() {
     setMessage('');
     setManualUrl('');
     const outcome = await sharePage(screenshot.current);
+    if (outcome === 'retry') {
+      screenshot.current = null;
+      setMessage(t.retry);
+    }
     if (outcome === 'copied') setMessage(t.copied);
     if (outcome === 'failed') {
       setMessage(t.copyFailed);

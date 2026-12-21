@@ -46,7 +46,7 @@ Layout: unit and component tests sit beside the code (`lib/carousel.test.ts`, `c
 ### SEO and sharing (architecture.md §12)
 - Every public page has a unique title and description, and a canonical link on the configured origin. The card image and screenshot return 200.
 - The sitemap lists exactly the pages that exist. Structured data has no address, price or rating, and names no city.
-- Sharing, with `navigator.share`, `canShare` and `clipboard` mocked: with the image; without file support; image missing or still loading; file share rejected; sheet dismissed (no message, no copy); no share support (copies the link); copy blocked (shows the link).
+- Sharing, with `navigator.share`, `canShare` and `clipboard` mocked, and the `share` mock using up the tap on every call as real browsers do: with the image; without file support; image missing or still loading; file share rejected (asks for another tap, then shares only the link); sheet dismissed (no message, no copy); no share support (copies the link); copy blocked (shows the link).
 - The screenshot isn't downloaded until the button is near the screen.
 - Real iPhone and Android: the share sheet opens with the image attached.
 

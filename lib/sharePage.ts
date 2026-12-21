@@ -1,7 +1,8 @@
 /** <meta> name holding the page's own screenshot. Written by pageMetadata(). */
 export const SCREENSHOT_META = 'share-screenshot';
 
-export type ShareOutcome = 'shared' | 'dismissed' | 'copied' | 'failed';
+/** `retry`: the image was refused, so the next click should share without it. */
+export type ShareOutcome = 'shared' | 'dismissed' | 'retry' | 'copied' | 'failed';
 
 function readMeta(selector: string): string | undefined {
   return document.querySelector<HTMLMetaElement>(selector)?.content || undefined;
@@ -40,20 +41,19 @@ function isDismissal(error: unknown): boolean {
 }
 
 /**
- * Shares with the screenshot, then without it, then copies the link.
+ * Opens the share sheet, with the screenshot if there is one. Without sharing, copies the link.
  * Call straight from the click: Safari refuses share() once other async work has run.
  */
 export async function sharePage(screenshot: File | null): Promise<ShareOutcome> {
   const data = readPageShareData();
   if (typeof navigator.share === 'function') {
-    const attempts: ShareData[] = screenshot ? [{ ...data, files: [screenshot] }, data] : [data];
-    for (const attempt of attempts) {
-      try {
-        await navigator.share(attempt);
-        return 'shared';
-      } catch (error) {
-        if (isDismissal(error)) return 'dismissed';
-      }
+    try {
+      await navigator.share(screenshot ? { ...data, files: [screenshot] } : data);
+      return 'shared';
+    } catch (error) {
+      if (isDismissal(error)) return 'dismissed';
+      // A failed share uses up the click, so sharing just the link needs a new one.
+      if (screenshot) return 'retry';
     }
   }
   try {

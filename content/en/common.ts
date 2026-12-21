@@ -37,6 +37,7 @@ export const serviceArea = 'Delivering around the Bay Area';
 export const share = {
   label: 'Share this page',
   copied: 'Link copied.',
+  retry: "The picture couldn't be shared. Try again to share just the link.",
   copyFailed: "We couldn't copy the link. You can copy it here:",
 } as const;
 

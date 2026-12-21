@@ -89,7 +89,7 @@ Requirement IDs are stable; reference them in PRs and tests.
 - **FR-G5** A friendly 404 page in the coming-soon style, with buttons back home and to Contact.
 - **FR-G6** Phase 2+: owner sees an "Admin" link; Phase 3: header shows "Sign in" or the account menu. Not designed yet.
 - **FR-G7** Cookie consent banner on first visit: **Accept** and **Decline** buttons with equal weight, plus a Privacy Policy link. Google Analytics loads only after Accept. A "Cookie settings" link in the footer reopens the choice. Visitors sending Global Privacy Control are treated as Decline. Details in privacy-consent.md §5. The banner and footer link aren't designed yet, so the owner approves them.
-- **FR-G8** "Share this page" in the footer shares the current page's title, short text, canonical link and, where the browser allows files, a screenshot of that page. Falls back to sharing without the image, then to copying the link. No social widgets or trackers. Receiving apps decide what they show, so never promise that an image will appear. Placement approved 2026-12-20. The button is reusable: later pages may place it elsewhere too.
+- **FR-G8** "Share this page" in the footer shares the current page's title, short text, canonical link and, where the browser allows files, a screenshot of that page. If the image is refused, it asks for another tap and shares just the link. Without native sharing, it copies the link. No social widgets or trackers. Receiving apps decide what they show, so never promise that an image will appear. Placement approved 2026-12-20. The button is reusable: later pages may place it elsewhere too.
 
 ### 7.2 Home `/`
 

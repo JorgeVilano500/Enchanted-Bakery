@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Caveat_Brush, Dancing_Script, Kaushan_Script, Nunito } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
 import { site } from '@/content/en/common';
 import './globals.css';
 
@@ -20,7 +21,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang="en"
       className={`${caveatBrush.variable} ${kaushanScript.variable} ${dancingScript.variable} ${nunito.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

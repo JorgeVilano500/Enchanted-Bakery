@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Caveat_Brush, Dancing_Script, Kaushan_Script, Nunito } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { site } from '@/content/en/common';
 import './globals.css';
 
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body>
         {children}
-        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 # CodeRabbit: automated PR review
 
-Status: **Decided** (D-12): the GitHub repo is live and public; CodeRabbit is not installed yet. The config below is Proposed · Last updated 2026-12-20
+Status: **Decided** (D-12): installed and reviewing since PR #3 (2026-12-20). The config below is Proposed · Last updated 2026-12-20
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [testing.md](testing.md)
 
 ## 1. What it's for
@@ -10,7 +10,7 @@ CodeRabbit reviews each pull request and leaves a summary plus line comments. He
 ## 2. Setup steps
 
 1. Done: the repo is on GitHub.
-2. Install the CodeRabbit GitHub App on that repo only (not the whole account).
+2. Done: the CodeRabbit GitHub App is installed. **It doesn't review this repo automatically**, because public repos need at least 10 stars for that. Comment `@coderabbitai review` on each PR. The current plan includes one review per hour.
 3. Add `.coderabbit.yaml` (below) at the repo root.
 4. Check the current plan against the **$0 budget** (D-04). CodeRabbit is free for public repos, which this one is. If the repo is made private, the free tier may cover only PR summaries.
 5. Open a small PR to confirm it reviews and picks up the guidelines.

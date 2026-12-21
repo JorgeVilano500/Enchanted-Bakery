@@ -1,0 +1,29 @@
+/* Takes its text color from wherever it's placed, so it can be reused on any background. */
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--hand);
+  font-size: 23px;
+  text-align: left;
+  cursor: pointer;
+}
+.share svg {
+  width: 18px;
+  height: 18px;
+}
+.status {
+  margin: 0;
+  font-size: 15px;
+}
+.url {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

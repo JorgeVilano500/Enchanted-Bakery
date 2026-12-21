@@ -1,6 +1,6 @@
 # Privacy and consent
 
-Status: Draft v0.1 · Last updated 2026-12-20
+Status: Draft v0.1 · Last updated 2026-12-21
 Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [PRD.md](PRD.md)
 
 > **Not legal advice.** This is the engineering plan for handling personal data responsibly. The owner should have the final Privacy Policy reviewed by someone qualified before launch.
@@ -26,6 +26,7 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 | Turnstile signals | Turnstile widget | Bot detection | Cloudflare | Cloudflare | Per Cloudflare's policy |
 | Usage data: pages viewed, referrer, device and browser, approximate location, `_ga` cookie ID | Google Analytics, **only after Accept** | Learn which pages and posts bring inquiries | Google | Owner, developer (GA dashboard) | GA data retention set to **2 months** (the minimum; standard reports are unaffected); cookies expire after 13 months |
 | Cookie consent choice | Consent banner | Remember Accept or Decline | Visitor's browser (`localStorage`) | Nobody else | Until cleared, or 12 months, then ask again |
+| Page speed measurements: page address, device type, country | Vercel Speed Insights (PR #2) | Find slow pages | Vercel | Developer | Per provider. Sets no cookies. **Name it in the Privacy Policy** |
 | Server request logs | Hosting | Operations, security | Hosting provider | Developer | Per provider (short) |
 
 **Gmail copies**: Phase 1 notifications put inquiry details in the owner's inbox. Deleting data from the site doesn't delete those emails. The owner deletes them by hand when a customer asks, and the Privacy Policy says email is used.
@@ -85,6 +86,8 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 ### 5.3 Anything else
 
 Adding another non-essential tool (Meta Pixel, embedded social feeds, YouTube embeds and the like) requires a decision log entry, a new category in the banner, a CSP update and a Privacy Policy update. Embed videos with privacy-enhanced modes and click-to-load.
+
+The contact page's "Email your request" button opens the visitor's own email app, so the site receives nothing.
 
 The "Share this page" button (FR-G8) needs none of this. It uses the phone's own share menu, loads nothing from third parties, and doesn't record who shares or where.
 

@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: site.name,
   description: site.description,
+  // Proves site ownership to Google Search Console (docs/deployment.md §8.1).
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

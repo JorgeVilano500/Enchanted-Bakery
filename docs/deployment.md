@@ -1,6 +1,6 @@
 # Deployment
 
-Status: Draft v0.3 · Host **Decided**: Vercel (D-04) · Vercel plan **Open** (§2) · Last updated 2026-12-20
+Status: Draft v0.3 · Host **Decided**: Vercel (D-04) · Vercel plan **Open** (§2) · Last updated 2026-12-21
 Related: [architecture.md](architecture.md) §7 · [Security.md](Security.md) · [testing.md](testing.md)
 
 ## 1. Environments
@@ -101,8 +101,8 @@ What the code does is described in architecture.md §12. The steps below happen 
 
 **The facts so far (PRD Q-01, Q-02):** she delivers around the Bay Area. Naming real cities later would help local searches. The site shows no street address, and none is needed for a delivery business.
 
-**Google Search Console** (once the domain is live)
-- [ ] Add the domain as a property and verify it with the DNS record Google gives you
+**Google Search Console** (can start now; repeat for the real domain)
+- [ ] Add the site. With the `.vercel.app` address, choose "URL prefix", then "HTML tag", and put the code in `GOOGLE_SITE_VERIFICATION` in Vercel and redeploy. With a real domain, choose "Domain" and add the DNS record instead
 - [ ] Submit `https://{domain}/sitemap.xml`
 - [ ] Inspect the homepage URL and request indexing
 - [ ] After two weeks, check for indexing problems and see which searches show the site

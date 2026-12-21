@@ -1,6 +1,6 @@
 # Product requirements: Enchanted Bakery website
 
-Status: Draft v0.1 · Last updated 2026-12-20
+Status: Draft v0.1 · Last updated 2026-12-21
 Related: [design_system.md](design_system.md) · [architecture.md](architecture.md) · [customer-accounts.md](customer-accounts.md) · [privacy-consent.md](privacy-consent.md)
 
 ## 1. Summary
@@ -102,6 +102,8 @@ Section order is fixed: Hero, Designs carousel, My story, Contact CTA.
 
 ### 7.3 Contact `/contact`
 
+**Built now (2026-12-21):** heading "Contact us", the intro, email and phone (FR-C1), the service area, and a "What to tell us" card whose button opens an email with the questions filled in. The site itself collects nothing. The card takes the place of the form below, which needs the database (D-03), email sending (D-05) and a real Privacy Policy first.
+
 - **FR-C1** Heading "Contact us form", intro line, email and phone links (`mailto:` and `tel:+15109276049`) with their line icons. Ivy corners.
 - **FR-C2** Fields, exactly as designed: Name (required), Email (required), Phone, Date needed, "What would you like?" (Custom cake · Cookies · Cupcakes · Stuffed conchas · A little of everything), "Tell us about it" (placeholder: "Occasion, servings, flavors, colors, theme...").
 - **FR-C3** Validate in the browser for convenience and **on the server as the real check**. Errors appear beside their fields and are announced to screen readers.
@@ -113,7 +115,9 @@ Section order is fixed: Hero, Designs carousel, My story, Contact CTA.
 - **FR-C9** `/contact?treat=cookies` (from a blog post or carousel card) pre-selects the treat.
 - **Proposed extra fields, which need owner approval before they're added**: servings or quantity, pickup or delivery, how you heard about us, permission to feature photos of the order, inspiration photo upload (Phase 3).
 
-### 7.4 Coming-soon pages
+### 7.4 Coming-soon pages (built)
+
+They are marked `noindex` and left out of the sitemap, so search engines don't judge the site by empty pages. When a page gets real content, move it from `content/en/pages.ts` to `content/en/seo.ts`.
 
 `/product-history`, `/about`, `/blogs`, `/faq`, `/privacy-policy`, `/delivery-process` all render one shared `<ComingSoon title message />` until their real page ships. Titles and messages come from `content/en/pages.ts` (copied from the boilerplate's `soon` object). **`/privacy-policy` must get real content before the contact form goes live.**
 

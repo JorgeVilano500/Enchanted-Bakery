@@ -1,0 +1,47 @@
+.soon {
+  background: var(--sage);
+  min-height: calc(100vh - 220px);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 60px 16px;
+}
+.inner {
+  position: relative;
+  z-index: 1;
+}
+.label {
+  font-family: var(--brush);
+  font-size: clamp(54px, 9vw, 104px);
+  color: var(--deep);
+  line-height: 1;
+  margin: 28px 0 4px;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.label::before {
+  content: '';
+  position: absolute;
+  inset: 34% -6% 6%;
+  background: var(--blush);
+  border-radius: 8px 16px 10px 20px;
+  z-index: -1;
+  filter: blur(1px);
+}
+.title {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(30px, 4vw, 42px);
+  color: var(--forest);
+}
+.message {
+  max-width: 42ch;
+  margin: 10px auto 24px;
+}
+.inner .art {
+  width: 100px;
+  height: auto;
+  margin: 0 auto 18px;
+}

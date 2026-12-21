@@ -1,0 +1,64 @@
+.contact {
+  background: var(--sage);
+  overflow: hidden;
+}
+.contact .inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 40px;
+  align-items: start;
+  position: relative;
+}
+.contact h1 {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 52px);
+  line-height: 1.05;
+  color: var(--forest);
+}
+.info {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.info li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-family: var(--hand);
+  font-size: 25px;
+  color: var(--deep);
+  overflow-wrap: anywhere;
+}
+.info svg {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--forest);
+}
+/* The approved form's frame, holding instructions until the form ships */
+.card {
+  background: var(--cream2);
+  border: 3px solid var(--deep);
+  border-radius: 24px;
+  padding: clamp(20px, 3vw, 34px);
+  box-shadow: 12px 12px 0 var(--blush-deep);
+}
+.card h2 {
+  font-size: 36px;
+  text-align: left;
+}
+.card ul {
+  margin: 14px 0 22px;
+  padding-left: 22px;
+}
+.card li {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 860px) {
+  .contact .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

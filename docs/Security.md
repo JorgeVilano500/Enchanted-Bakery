@@ -1,6 +1,6 @@
 # Security
 
-Status: Draft v0.1 · Last updated 2026-12-17
+Status: Draft v0.1 · Last updated 2026-12-20
 Related: [architecture.md](architecture.md) · [customer-accounts.md](customer-accounts.md) · [privacy-consent.md](privacy-consent.md) · [deployment.md](deployment.md)
 
 A small site, but it holds real people's names, contact details, event dates and (Phase 3) private photos, sometimes of children's birthday plans. Treat that data with care.
@@ -97,9 +97,9 @@ Set in `next.config.ts` `headers()` for all routes:
 
 - Secrets live in the hosting provider's environment settings and a local `.env.local` (gitignored). `.env.example` lists names only.
 - Turn on GitHub secret scanning and push protection. CodeRabbit's secret scanning (gitleaks) stays on (coderabbit.md).
-- Dependabot or Renovate for updates; apply security fixes for Next.js and React promptly. Next.js has had several critical advisories, including **Cache Components cache-leak and cache-poisoning fixes in September and November 2026**; this project has Cache Components on. **Before building, confirm that 16.5.3 includes those fixes, or upgrade to the latest 16.x patch.** Also keep the host's Next.js adapter current.
+- Dependabot or Renovate for updates; apply security fixes for Next.js and React promptly. Next.js has had several critical advisories, including **Cache Components cache-leak and cache-poisoning fixes in September and November 2026**; this project has Cache Components on. Checked 2026-12-20: the November fixes shipped in 16.4.5, so 16.5.3 includes them. Also keep the host's Next.js adapter current.
 - `npm audit --omit=dev` in CI; high or critical findings block merges unless documented.
-- Owner's and developer's accounts (Google, including Google Analytics; GitHub; Netlify; Supabase; Resend; domain registrar): **2-step verification required**. The owner's Gmail receives every inquiry and is her sign-in identity.
+- Owner's and developer's accounts (Google, including Google Analytics; GitHub; Vercel; Supabase; Resend; domain registrar): **2-step verification required**. The owner's Gmail receives every inquiry and is her sign-in identity.
 
 ## 10. Incident response (short version)
 

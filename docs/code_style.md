@@ -1,20 +1,20 @@
 # Code style
 
-Status: Draft v0.1 · Last updated 2026-12-17
+Status: Draft v0.1 · Last updated 2026-12-20
 Related: [architecture.md](architecture.md) · [design_system.md](design_system.md) · [testing.md](testing.md)
 
 ## 1. Tooling
 
 | Tool | Setting | Status |
 |---|---|---|
-| Package manager | npm; commit `package-lock.json` | Proposed (D-10) |
-| Node | 24 LTS locally and in CI (Next.js 16 needs ≥ 20.9). Add `.nvmrc` with `24` and `"engines": { "node": ">=20.9" }` | Proposed |
-| TypeScript | `strict: true` (already on). Run `tsc --noEmit` in CI | **Decided** |
+| Package manager | npm; commit `package-lock.json` | **Decided** (D-10) |
+| Node | 24.x, pinned by `engines.node` in `package.json`. Vercel and GitHub Actions both read it, so change it only there | **Decided** |
+| TypeScript | `strict: true` (already on). `npm run typecheck` generates route types, then runs `tsc --noEmit`; runs in CI | **Decided** |
 | ESLint | `eslint.config.mjs` with Next core-web-vitals + TypeScript (already set up). Zero warnings in CI | **Decided** |
 | Prettier | Add `prettier` + `prettier-plugin-tailwindcss` (sorts class names). Defaults, `printWidth: 100` | Proposed |
 | Path alias | `@/*` maps to the repo root (already in `tsconfig.json`): `import { Button } from '@/components/Button'` | **Decided** |
 
-Scripts to add when the tools arrive: `"typecheck": "tsc --noEmit"`, `"format": "prettier --write ."`, `"test"`, `"test:e2e"` (testing.md).
+`npm run check` runs lint, typecheck and build together. Scripts to add when the tools arrive: `"format": "prettier --write ."`, `"test"`, `"test:e2e"` (testing.md).
 
 Dependencies: keep `next`, `react` and `react-dom` on exact versions, as they are now. Every new dependency needs a one-line reason in the PR, and a docs update if it changes the stack table in architecture.md.
 

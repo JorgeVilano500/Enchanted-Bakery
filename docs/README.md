@@ -2,7 +2,7 @@
 
 Context for anyone building this site, people and AI coding models alike (Claude, Codex, Cursor, Copilot, CodeRabbit and others). Read this page first, then the doc that matches your task.
 
-Last updated: 2026-12-17 · Project phase: **1, homepage build**. The homepage is built and matched to the approved screenshot; other routes don't exist yet
+Last updated: 2026-12-20 · Project phase: **1, homepage build**. The homepage is built and matched to the approved screenshot; other routes don't exist yet
 
 ## What we're building
 
@@ -56,15 +56,15 @@ When two of these disagree, follow the higher one and point out the conflict. Do
 | D-01 | How customers and the owner communicate | **Decided** 2026-12-17 | Email first: the contact form saves the inquiry and emails the owner, who replies from Gmail. Passwordless customer accounts with a message thread per inquiry come in a later phase (Phase 3) | customer-accounts.md |
 | D-02 | How blog posts are written and stored | **Decided** 2026-12-17 | The owner writes posts herself in a built-in admin page; posts stored as Markdown in Supabase | architecture.md |
 | D-03 | Database, auth and file storage | **Decided** 2026-12-17 | Supabase (Postgres, Auth, Storage), free plan to start | architecture.md |
-| D-04 | Hosting and monthly budget | Budget **Decided** · host Proposed | Budget: **$0/month**; the only planned cost is the domain. Host: Netlify free plan (allows commercial use). Fallback: Vercel Pro (~$20/mo) | deployment.md |
+| D-04 | Hosting and monthly budget | Host **Decided** 2026-12-20 · budget **Decided** · Vercel plan **Open** | Host: Vercel, deployed from GitHub. Budget: **$0/month** plus the domain. These conflict: Vercel's free plan is for non-commercial use only, so choose Vercel Pro (~$20/mo) or another host before the business launch | deployment.md §2 |
 | D-05 | Transactional email | Proposed | Resend free tier, with Reply-To set to the customer | architecture.md |
 | D-06 | Spam protection | Proposed | Cloudflare Turnstile, a honeypot field and per-email/IP rate limits | Security.md |
 | D-07 | Analytics and cookies | **Decided** 2026-12-17 · consent model Proposed | Google Analytics 4, loaded **only after the visitor accepts** a cookie banner | privacy-consent.md |
 | D-08 | Languages | **Decided** 2026-12-17 | English at launch, built so Spanish can be added later without a rewrite | architecture.md §10 |
 | D-09 | Domain name | Open (to buy) | Domain needs to be bought; name not chosen yet | deployment.md |
-| D-10 | Package manager | Proposed | npm (no lockfile exists yet) | code_style.md |
+| D-10 | Package manager | **Decided** 2026-12-20 | npm, with `package-lock.json` committed. Node 24.x, pinned in `package.json` | code_style.md |
 | D-11 | Test tooling | Proposed | Vitest, React Testing Library, Playwright, axe-core | testing.md |
-| D-12 | Git host and automated review | **Decided** 2026-12-17 | GitHub (repo coming soon), then CodeRabbit | coderabbit.md |
+| D-12 | Git host and automated review | **Decided** 2026-12-17 | GitHub (public repo, connected 2026-12-20) with GitHub Actions for CI, then CodeRabbit | coderabbit.md |
 | D-13 | Styling approach | **Decided** 2026-12-17 | Designed components: CSS Modules ported rule for rule from the boilerplate. Tokens are CSS custom properties, mapped 1:1 into Tailwind v4 `@theme` for new work. Tailwind preflight is **not** loaded | design_system.md §2.1, code_style.md §5 |
 | D-14 | Validation library | Proposed | Zod, shared by client and server | code_style.md |
 | D-15 | Data retention | Proposed | Inquiries and threads deleted 24 months after last activity | privacy-consent.md |

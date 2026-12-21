@@ -1,6 +1,6 @@
 # Testing
 
-Status: Proposed (D-11) · Last updated 2026-12-17
+Status: Proposed (D-11) · Last updated 2026-12-20
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [design_system.md](design_system.md) · [deployment.md](deployment.md)
 
 ## 1. Tools (Proposed)
@@ -18,7 +18,7 @@ Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [design
 
 **Async Server Components can't be rendered in Vitest/RTL.** Test them through Playwright, and keep their logic in plain functions that unit tests can reach.
 
-Scripts to add: `"test": "vitest run"`, `"test:watch": "vitest"`, `"test:e2e": "playwright test"`, `"typecheck": "tsc --noEmit"`.
+Scripts to add: `"test": "vitest run"`, `"test:watch": "vitest"`, `"test:e2e": "playwright test"`.
 
 Layout: unit and component tests sit beside the code (`lib/carousel.test.ts`, `components/DesignsCarousel.test.tsx`); E2E specs live in `tests/e2e/`.
 
@@ -77,7 +77,7 @@ Layout: unit and component tests sit beside the code (`lib/carousel.test.ts`, `c
 
 ## 4. CI (on every pull request)
 
-Order: install → typecheck → lint → unit/component → build → E2E + axe against the production build. All must pass to merge. Upload Playwright traces and screenshots when something fails.
+**Running now** (`.github/workflows/ci.yml`): install → lint → typecheck → build → vulnerability audit. **To add with the test tools** (D-11): unit/component tests before the build, then E2E + axe against the production build. All must pass to merge. Upload Playwright traces and screenshots when something fails.
 
 ## 5. Definition of done
 

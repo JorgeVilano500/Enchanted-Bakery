@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft v0.1 · Last updated 2026-12-17
+Status: Draft v0.1 · Last updated 2026-12-20
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [deployment.md](deployment.md)
 
 ## 1. Stack
@@ -19,11 +19,11 @@ Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [custom
 | Email | Resend (free tier) | Proposed (D-05) |
 | Spam | Cloudflare Turnstile, honeypot, rate limits | Proposed (D-06) |
 | Analytics | Google Analytics 4, loaded only after cookie consent | **Decided** (D-07) |
-| Hosting | Netlify free plan; fallback Vercel Pro | Proposed (D-04; budget $0 **Decided**) |
+| Hosting | Vercel, deployed from GitHub | **Decided** (D-04); plan Open |
 | Languages | English; Spanish-ready (§10) | **Decided** (D-08) |
 | 3D | Three.js, later, decorative only (§9) | Not yet |
 
-`next.config.ts` already sets `cacheComponents: true`, `partialPrefetching: true` and `experimental.agentFeedback: true`. Keep them. Don't remove or add config flags without saying why in the PR. Netlify lists Cache Components as supported through its Next.js adapter; **confirm this with a test deploy of the starter before building features** (deployment.md §2).
+`next.config.ts` already sets `cacheComponents: true`, `partialPrefetching: true` and `experimental.agentFeedback: true`. Keep them. Don't remove or add config flags without saying why in the PR.
 
 ### Note for AI models
 

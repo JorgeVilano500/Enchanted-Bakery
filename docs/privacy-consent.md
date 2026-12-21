@@ -1,6 +1,6 @@
 # Privacy and consent
 
-Status: Draft v0.1 · Last updated 2026-12-17
+Status: Draft v0.1 · Last updated 2026-12-20
 Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [PRD.md](PRD.md)
 
 > **Not legal advice.** This is the engineering plan for handling personal data responsibly. The owner should have the final Privacy Policy reviewed by someone qualified before launch.
@@ -107,7 +107,7 @@ Must be **live before the contact form accepts submissions** (PRD §6). Outline,
 1. Who we are and how to contact us.
 2. What we collect (from §2, in plain language).
 3. How we use it (reply to inquiries, run your account, keep the site secure).
-4. Who we share it with, by name: hosting (Netlify, D-04), database and storage (Supabase), email delivery (Resend), bot protection (Cloudflare Turnstile), and analytics (Google, only with consent). We never sell or share it for advertising.
+4. Who we share it with, by name: hosting (Vercel, D-04), database and storage (Supabase), email delivery (Resend), bot protection (Cloudflare Turnstile), and analytics (Google, only with consent). We never sell or share it for advertising.
 5. How long we keep it (D-15).
 6. Your choices: access, correct, delete, withdraw photo consent; how to ask.
 7. Cookies and analytics (§5): that we use **Google Analytics** with cookies only if you accept; what it collects; a link to Google's "How Google uses information from sites or apps that use our services" page (policies.google.com/technologies/partner-sites) and to the Google Analytics opt-out browser add-on; how to change your choice ("Cookie settings" in the footer); how we treat Do Not Track (CalOPPA requires saying so) and Global Privacy Control.

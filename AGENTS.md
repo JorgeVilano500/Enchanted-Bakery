@@ -28,20 +28,22 @@ Start with [docs/README.md](docs/README.md) (doc map and decision log), then the
 8. WCAG 2.2 AA, 44px tap targets, `prefers-reduced-motion`, light and dark mode.
 9. **Nothing from Google Analytics loads before the visitor accepts cookies**, and no personal data is ever sent to GA.
 10. User-facing copy lives in `content/en/` (Spanish comes later), not hard-coded in components.
-11. Running cost is **$0/month** (Netlify Free, Supabase Free). Don't add paid services or features that need them without asking.
+11. Target running cost is **$0/month** (Vercel, Supabase Free; the Vercel plan is Open, D-04). Don't add paid services or features that need them without asking.
 12. Decisions marked **Open** in the decision log are not yours to make. Ask.
 13. A change that affects a documented decision, route, token, env var or data shape updates the docs in the same change.
 
 ## Commands
 
 ```bash
-npm install        # D-10: npm proposed; no lockfile committed yet
+npm install        # npm only; commit package-lock.json changes
 npm run dev        # http://localhost:3000
 npm run build
-npm run lint       # eslint (not `next lint`)
+npm run lint       # eslint, zero warnings allowed (not `next lint`)
+npm run typecheck  # generates route types, then tsc
+npm run check      # lint + typecheck + build, the core of CI
 ```
 
-Test, typecheck and format scripts are planned in docs/testing.md and docs/code_style.md.
+CI runs on every pull request and on `main` (docs/deployment.md §6). Test and format scripts are planned in docs/testing.md and docs/code_style.md.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

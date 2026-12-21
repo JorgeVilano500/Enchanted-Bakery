@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft v0.1 · Last updated 2026-12-20
+Status: Draft v0.1 · Last updated 2026-12-21
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [deployment.md](deployment.md)
 
 ## 1. Stack
@@ -79,13 +79,14 @@ components/                   each with a co-located *.module.css (code_style.md
                     IvyCorners  PhotoPlaceholder  TreatIcon  Button (+ ButtonGroup)  Hero
                     DesignsSection (+ DesignsCarousel, client)  StorySection  ContactCta
                     ShareButton (client)  JsonLd
-  Planned:          ContactForm  ComingSoon  ConsentBanner  Analytics
+                    ContactDetails (until ContactForm)  ComingSoon
+  Planned:          ContactForm  ConsentBanner  Analytics
   blog/  gallery/  admin/  account/      (later phases)
 content/
   en/                         ALL user-facing copy, typed (replaces the boilerplate's data/ folder; §10)
     designs.ts                { id, icon, title, description, image? }[]
-    pages.ts                  coming-soon titles and messages
-    seo.ts                    PublicPage[]: search and share details for every public page
+    pages.ts                  coming-soon pages: path, title, message
+    seo.ts                    PublicPage[]: search and share details for every finished page
     home.ts  contact.ts  common.ts  emails.ts
 lib/
   contact.ts                  public email and phone constants
@@ -161,6 +162,7 @@ Storage buckets: `public-media` (blog and gallery images; public read; owner wri
 | Name | Where | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | build | **In use.** Origin for canonical URLs, share links, sitemap and structured data, with `https://`. Optional: when unset, Vercel's own `VERCEL_PROJECT_PRODUCTION_URL` is used, then `http://localhost:3000`. Set it once the domain is bought (D-09), then redeploy |
+| `GOOGLE_SITE_VERIFICATION` | build | **In use, optional.** Google Search Console's "HTML tag" code. Adds the verification tag to every page |
 | `NEXT_PUBLIC_SUPABASE_URL` | client + server | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | client + server | Public key (RLS-restricted); older projects call it the "anon" key |
 | `SUPABASE_SECRET_KEY` | **server only** | Bypasses RLS. Used only after the server has validated the request; older name "service_role" |
@@ -204,12 +206,13 @@ English only at launch, but nothing should need a rewrite when Spanish arrives:
 
 ## 12. SEO and sharing (FR-G4, FR-G8)
 
-`content/en/seo.ts` is the single source. Each public page has one `PublicPage` entry, and everything else reads it:
+`content/en/seo.ts` is the single source. Each finished page has one `PublicPage` entry, and everything else reads it:
 
 - **Metadata**: the page exports `metadata = pageMetadata(page)`.
 - **Sitemap**: lists exactly the pages in `publicPages`. No `lastmod`, because we don't track real edit dates.
 - **Robots**: allows everything. Add `/admin`, `/account` and `/sign-in` as disallowed when they ship. Vercel already sends `noindex` on preview deployments.
-- **Structured data**: `WebSite` and `Bakery` on the homepage, limited to facts the page shows. `areaServed` is the San Francisco Bay Area (Q-01), spelled out because other regions share the name. Add email and phone once a public page displays them. No address is published; a future admin setting will control that (D-19, PRD FR-A5). Google's local-business results require an address, so this data alone doesn't qualify for them.
+- **Coming-soon pages** use `comingSoonMetadata()`: `noindex`, not in the sitemap, and the homepage's preview image.
+- **Structured data**: `WebSite` and `Bakery` on the homepage, and the same `Bakery` with email and phone on the contact page. Each states only facts its own page shows. `areaServed` is the San Francisco Bay Area (Q-01), spelled out because other regions share the name. No address is published; a future admin setting will control that (D-19, PRD FR-A5). Google's local-business results require an address, so this data alone doesn't qualify for them.
 
 **Sharing.** `ShareButton` reads the current page's own tags (`og:title`, `og:description`, canonical link, and `<meta name="share-screenshot">`), so new pages need no changes to it. It downloads the screenshot when the button is about to scroll into view, and only if the browser can share files. It never waits for the download after a tap: Safari refuses to open the share sheet once other async work has run. For the same reason, a refused image can't be followed by a link-only share in the same tap, because each share attempt uses up the tap.
 
@@ -217,12 +220,12 @@ English only at launch, but nothing should need a rewrite when Spanish arrives:
 
 | File | Size | Used for |
 |---|---|---|
-| `public/share/<page>-card.jpg` | 1200×630 | Link previews. The page's hero without buttons or placeholder photo |
+| `public/share/<page>-card.jpg` | 1200×630 | Link previews. Homepage: wordmark, delivery line and the four treats. Contact: the real page section |
 | `public/share/<page>-screenshot.jpg` | 1170×1560 | Attached by the share button. The top of the page on a phone |
 
-They are static files and **don't update themselves**. After a visible change to the top of a page, run `npm run build && npm start`, then `npm run share:images` in a second terminal, and commit the result. `playwright` is a dev dependency for this script only; run `npx playwright install chromium` once first.
+They are static files and **don't update themselves**. After a visible change to the top of a page, run `npm run build && npm start`, then `npm run share:images` in a second terminal, and commit the result. If a card changed, raise its `?v=` number in `seo.ts`: chat apps cache preview images by address. `playwright` is a dev dependency for this script only; run `npx playwright install chromium` once first.
 
-**Adding a public page**: add its entry to `seo.ts`, export its metadata, check that the card layout in the script suits it, and generate its images. Blog posts will need `BlogPosting` data and a way to make images without this script, because the owner publishes them without the developer (D-02).
+**Adding a public page**: add its entry to `seo.ts`, export its metadata, add its card layout to `composeCard` in the script, and generate its images. Blog posts will need `BlogPosting` data and a way to make images without this script, because the owner publishes them without the developer (D-02).
 
 ## 13. Open questions
 

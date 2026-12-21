@@ -1,6 +1,6 @@
 # Design system
 
-Status: **Decided** (from the owner-approved boilerplate) unless marked otherwise · Last updated 2026-12-20
+Status: **Decided** (from the owner-approved boilerplate) unless marked otherwise · Last updated 2026-12-21
 Source of truth: [design/reference/enchanted-bakery-boilerplate.html](design/reference/enchanted-bakery-boilerplate.html) (open it in a browser) and [design/reference/enchanted-bakery-homepage.pdf](design/reference/enchanted-bakery-homepage.pdf) (screenshot of the homepage).
 Related: [code_style.md](code_style.md) · [PRD.md](PRD.md)
 
@@ -140,6 +140,7 @@ Load with `next/font/google`, expose each as a CSS variable, then set the role v
 | `DesignsCarousel` | See §6 |
 | `StorySection` | `--cream2` band, h2 "My story". Two equal columns (`align-items: stretch`): photo box (min-height 280px, piping art at 36%) and the mission box (`--sage`, 3px `--deep` border, h3 "My mission", the mission statement, a "Learn more" button pinned to the bottom left). Shadows per §4 |
 | `ContactCta` | Lavender band, centered h2, max 50ch paragraph, one honey button. Colors per §2.2 |
+| `ContactDetails` | Stands in for `ContactForm` on `/contact`. Same section and two-column layout; the form's frame holds "What to tell us" (h2 36px, left aligned), a short list and one honey button. **New pattern, awaiting approval** |
 | `ContactForm` | `--cream2` card, 3px border, 24px radius, blush-deep offset. Two-column grid (one column ≤ 860px); message and select span both columns. Inputs: `--cream` background, 2px `--forest` border, 12px radius, min-height 46px, 16px text (prevents iOS zoom). Status line in `--hand` 22px `--forest`, `aria-live="polite"` |
 | `ComingSoon` | Sage, full-height minus header and footer; ivy corners; Wordmark; "Coming soon" with blush swash; page title (`--hand` 700, `clamp(30px,4vw,42px)`); message (max 42ch); piping-bag art (100px); buttons Back to home (honey) and Contact us (line). Props: `title`, `message` |
 | `SiteFooter` | `--deep` background, `--cream` text; link columns (auto-fit, min 200px); hover `--blush`; a 1.5px `--leaf` rule above the mini logo, service area and copyright line. At ≤ 860px the service area takes its own row below them |

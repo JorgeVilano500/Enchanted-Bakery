@@ -2,7 +2,7 @@
 
 Context for anyone building this site, people and AI coding models alike (Claude, Codex, Cursor, Copilot, CodeRabbit and others). Read this page first, then the doc that matches your task.
 
-Last updated: 2026-12-20 · Project phase: **1, homepage build**. The homepage is built and matched to the approved screenshot; other routes don't exist yet
+Last updated: 2026-12-21 · Project phase: **1, public site**. Homepage and a contact page without its form are built; the other linked pages are "Coming soon"
 
 ## What we're building
 
@@ -59,7 +59,7 @@ When two of these disagree, follow the higher one and point out the conflict. Do
 | D-04 | Hosting and monthly budget | Host **Decided** 2026-12-20 · budget **Decided** · Vercel plan **Open** | Host: Vercel, deployed from GitHub. Budget: **$0/month** plus the domain. These conflict: Vercel's free plan is for non-commercial use only, so choose Vercel Pro (~$20/mo) or another host before the business launch | deployment.md §2 |
 | D-05 | Transactional email | Proposed | Resend free tier, with Reply-To set to the customer | architecture.md |
 | D-06 | Spam protection | Proposed | Cloudflare Turnstile, a honeypot field and per-email/IP rate limits | Security.md |
-| D-07 | Analytics and cookies | **Decided** 2026-12-17 · consent model Proposed | Google Analytics 4, loaded **only after the visitor accepts** a cookie banner | privacy-consent.md |
+| D-07 | Analytics and cookies | **Decided** 2026-12-17 · consent model Proposed | Google Analytics 4, loaded **only after the visitor accepts** a cookie banner. Vercel Speed Insights (page speed only, no cookies) was added separately in PR #2 | privacy-consent.md |
 | D-08 | Languages | **Decided** 2026-12-17 | English at launch, built so Spanish can be added later without a rewrite | architecture.md §10 |
 | D-09 | Domain name | Open (to buy) | Domain needs to be bought; name not chosen yet | deployment.md |
 | D-10 | Package manager | **Decided** 2026-12-20 | npm, with `package-lock.json` committed. Node 24.x, pinned in `package.json` | code_style.md |

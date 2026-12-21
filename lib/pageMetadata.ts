@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { site } from '@/content/en/common';
-import type { PublicPage } from '@/content/en/seo';
+import type { ComingSoonPage } from '@/content/en/pages';
+import { homePage, type PublicPage } from '@/content/en/seo';
 import { SCREENSHOT_META } from './sharePage';
 import { absoluteUrl } from './siteUrl';
 
@@ -18,6 +19,22 @@ export function pageMetadata(page: PublicPage): Metadata {
     alternates: { canonical: url },
     openGraph: { type: 'website', siteName: site.name, locale: 'en_US', url, ...preview },
     twitter: { card: 'summary_large_image', ...preview },
-    other: { [SCREENSHOT_META]: page.screenshot },
+    ...(page.screenshot && { other: { [SCREENSHOT_META]: page.screenshot } }),
+  };
+}
+
+/** Coming-soon pages stay out of search until they have content, and borrow the site's preview image. */
+export function comingSoonMetadata({ path, title, message }: ComingSoonPage): Metadata {
+  const fullTitle = `${title} | ${site.name}`;
+  return {
+    ...pageMetadata({
+      path,
+      title: fullTitle,
+      description: message,
+      shareTitle: fullTitle,
+      shareText: message,
+      card: homePage.card,
+    }),
+    robots: { index: false, follow: true },
   };
 }

@@ -2,7 +2,7 @@
 
 Website for Enchanted Bakery, a one-person custom bakery (custom cakes, cookies, cupcakes, stuffed conchas). It showcases her work, promotes her services with a blog, and collects inquiries. **No payments, ever.** Later: customer accounts with message threads.
 
-**Project phase: 1, homepage.** The homepage (`/`) is built to match the approved screenshot; other routes don't exist yet. Build only what you're asked to build.
+**Project phase: 1, public site.** The homepage and a contact page (email and phone, no form yet) are live. The other six linked pages are "Coming soon" pages. Build only what you're asked to build.
 
 ## Read before working
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft v0.1 · Last updated 2026-12-21
+Status: Draft v0.1 · Last updated 2026-12-28
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [deployment.md](deployment.md)
 
 ## 1. Stack
@@ -42,6 +42,7 @@ Next.js 16.5 and React 19.3 may be newer than your training data. Before using a
 |---|---|---|
 | `/`, coming-soon pages, `/contact` shell | Static (prerendered) | Rebuilt on deploy |
 | `/blogs`, `/blogs/[slug]`, `/product-history` | Static shell with `"use cache"` data | `cacheTag('posts')`, `cacheTag('post:<slug>')`, `cacheTag('gallery')`; the owner's publish/edit actions call `updateTag` |
+| `/api/health` | Dynamic, per request, public (uptime check, deployment.md §7) | Never cached (`no-store`) |
 | `/admin/**` | Dynamic, per request, behind auth | Never cached |
 | `/account/**` | Dynamic, per request, behind auth | Never cached |
 
@@ -63,6 +64,7 @@ app/
   (site)/                     public pages, wrapped in SiteHeader + SiteFooter
     layout.tsx
     page.tsx                  Home: <Hero/> <DesignsCarousel/> <StorySection/> <ContactCta/>
+    api/health/route.ts       uptime check for War Room (deployment.md §7)
     contact/page.tsx
     contact/actions.ts        submitInquiry (Server Action)
     product-history/page.tsx  <ComingSoon/> until Phase 2

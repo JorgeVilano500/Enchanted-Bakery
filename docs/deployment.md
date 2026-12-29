@@ -1,6 +1,6 @@
 # Deployment
 
-Status: Draft v0.3 · Host **Decided**: Vercel (D-04) · Vercel plan **Open** (§2) · Last updated 2026-12-21
+Status: Draft v0.3 · Host **Decided**: Vercel (D-04) · Vercel plan **Open** (§2) · Last updated 2026-12-28
 Related: [architecture.md](architecture.md) §7 · [Security.md](Security.md) · [testing.md](testing.md)
 
 ## 1. Environments
@@ -88,6 +88,7 @@ The check can be selected in steps 2 and 3 only after CI has run once. Both sett
 ## 7. Monitoring
 
 - Vercel runtime logs and the usage page.
+- War Room, the developer's dashboard, pings `/api/health` every 30 minutes and posts a Notion comment if it fails. It reads the address from the "Live site" line in `PROJECT_OVERVIEW.md`: update that line when the domain changes, then upload the file to War Room again.
 - Free uptime ping (Better Stack or UptimeRobot) on `/` and `/contact` every 5 minutes, alerting the developer.
 - Supabase pause-warning emails go to the developer.
 - Resend dashboard for bounces and spam complaints.

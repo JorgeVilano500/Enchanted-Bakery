@@ -1,6 +1,6 @@
 # Deployment
 
-Status: Draft v0.3 · Host **Decided**: Vercel (D-04) · Vercel plan **Open** (§2) · Last updated 2026-12-28
+Status: Draft v0.3 · Host **Decided**: Vercel (D-04) · Vercel plan **Open** (§2) · Last updated 2027-01-02
 Related: [architecture.md](architecture.md) §7 · [Security.md](Security.md) · [testing.md](testing.md)
 
 ## 1. Environments
@@ -48,6 +48,17 @@ Until the domain exists, the contact form can't email reliably. Keep it in "prev
 
 The list lives in architecture.md §7. The homepage needs none: `NEXT_PUBLIC_SITE_URL` is optional until the domain is bought (architecture.md §7). Set them in Vercel (Settings → Environment Variables), **scoped by environment**: production values only for Production; dev Supabase keys for Preview; `NEXT_PUBLIC_GA_MEASUREMENT_ID` only for Production. `.env.example` in git lists names only.
 
+**War Room page stats (D-20).** Set these in Vercel for **Production only**, and never with a `NEXT_PUBLIC_` prefix. Publish the Privacy Policy section on page stats before adding the key.
+
+| Name | Value |
+|---|---|
+| `WAR_ROOM_INGEST_KEY` | The key War Room gives you. Without it, nothing is sent |
+| `IP_HASH_SALT` | Any long random value |
+| `WAR_ROOM_INGEST_URL` | Leave unset, unless War Room's address changes |
+| `WAR_ROOM_TRACK_IN_DEV` | Leave unset in Vercel. `1` in `.env.local` sends test views, which then show up in the real stats |
+
+Redeploy after changing them. If views don't arrive, look for `[war-room] page view not recorded` in the Vercel logs: 401 means the key is wrong, and 404 means War Room hasn't deployed its endpoint.
+
 ## 5. Database changes, keep-alive and backups
 
 - Migrations live in `supabase/migrations/` (Supabase CLI) and run against the dev project first, then production.
@@ -62,7 +73,7 @@ GitHub Actions checks the code (`.github/workflows/ci.yml`); Vercel's GitHub int
 
 | Event | GitHub Actions | Vercel |
 |---|---|---|
-| Pull request opened or updated | Lint, types, build, vulnerability audit | Builds a preview and links it on the PR |
+| Pull request opened or updated | Lint, types, unit tests, build, end-to-end tests, vulnerability audit | Builds a preview and links it on the PR |
 | Merge or push to `main` | Same checks | Builds production, then releases it once the check passes (with §6.1 set up) |
 
 Node is pinned to 24.x by `engines.node` in `package.json`, and both services read it from there. Without the pin, Vercel would use its default (26.x as of December 2026).
@@ -128,6 +139,7 @@ What the code does is described in architecture.md §12. The steps below happen 
 - [ ] Next.js on a patched 16.x release (Security.md §9)
 - [ ] Domain live on HTTPS, WHOIS privacy on; the other variant (`www` or bare) redirects
 - [ ] **Privacy Policy published** and linked in the footer, including the Google Analytics section (privacy-consent.md §8)
+- [ ] Cookie banner wording approved, and War Room page stats described in the Privacy Policy before the key is added (§4)
 - [ ] Consent banner: GA loads only after Accept; Decline and GPC load nothing from Google; "Cookie settings" reopens it
 - [ ] GA4 property configured: 2-month retention, Signals off, ads features off, internal traffic filtered
 - [ ] Contact form end to end in production: saved, owner email arrives (not in spam), Reply-To works, failure path tested

@@ -41,6 +41,8 @@ npm run build
 npm run lint       # eslint, zero warnings allowed (not `next lint`)
 npm run typecheck  # generates route types, then tsc
 npm run check      # lint + typecheck + build, the core of CI
+npm test           # unit tests (Vitest)
+npm run test:e2e   # browser tests (Playwright); run the build first
 npm run share:images  # regenerate share images (docs/architecture.md §12)
 ```
 

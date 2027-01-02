@@ -38,6 +38,8 @@ jobs:
 
       - run: npm run typecheck
 
+      - run: npm test
+
       - name: Restore Next.js build cache
         uses: actions/cache@v6
         with:
@@ -47,6 +49,11 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
 
       - run: npm run build
+
+      - name: End-to-end tests
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:e2e
 
       - name: Block known high-severity vulnerabilities
         run: npm audit --omit=dev --audit-level=high

@@ -1,6 +1,6 @@
 # Testing
 
-Status: Proposed (D-11) · Last updated 2026-12-21
+Status: Proposed (D-11) · Last updated 2027-01-02
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [design_system.md](design_system.md) · [deployment.md](deployment.md)
 
 ## 1. Tools (Proposed)
@@ -18,7 +18,7 @@ Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [design
 
 **Async Server Components can't be rendered in Vitest/RTL.** Test them through Playwright, and keep their logic in plain functions that unit tests can reach.
 
-Scripts to add: `"test": "vitest run"`, `"test:watch": "vitest"`, `"test:e2e": "playwright test"`.
+**Installed so far:** Vitest (`npm test`) and Playwright (`npm run test:e2e`, which needs `npm run build` first and `npx playwright install chromium` once). They cover the cookie banner and War Room page stats. Everything else below is still to be written.
 
 Layout: unit and component tests sit beside the code (`lib/carousel.test.ts`, `components/DesignsCarousel.test.tsx`); E2E specs live in `tests/e2e/`.
 
@@ -68,6 +68,11 @@ Layout: unit and component tests sit beside the code (`lib/carousel.test.ts`, `c
 - `generate_lead` event payload contains only `treat`, with no name, email, phone or message (spy on `window.gtag` / `dataLayer`).
 - Banner buttons have equal size, are keyboard reachable, and the banner passes axe.
 
+### War Room page stats (D-20)
+- Built: `app/(site)/api/page-view/route.test.ts` checks what is sent, what is dropped, the rate limit, and that War Room failures never reach the visitor or log the key.
+- Built: `tests/e2e/consent.spec.ts` checks that nothing is sent or stored before Accept, after Decline or with GPC, and that one view is sent per page after Accept.
+- War Room is always mocked. Tests never send it anything.
+
 ### Security and accounts (Phase 2–3), required before release
 - Customer A can't read or write customer B's inquiries, messages or attachments, through the UI **or** directly through the database API with A's session.
 - The public key can't insert into `inquiries` directly.
@@ -84,7 +89,7 @@ Layout: unit and component tests sit beside the code (`lib/carousel.test.ts`, `c
 
 ## 4. CI (on every pull request)
 
-**Running now** (`.github/workflows/ci.yml`): install → lint → typecheck → build → vulnerability audit. **To add with the test tools** (D-11): unit/component tests before the build, then E2E + axe against the production build. All must pass to merge. Upload Playwright traces and screenshots when something fails.
+**Running now** (`.github/workflows/ci.yml`): install → lint → typecheck → unit tests → build → E2E against the production build (Chromium) → vulnerability audit. **To add** (D-11): axe and WebKit. All must pass to merge. Upload Playwright traces and screenshots when something fails.
 
 ## 5. Definition of done
 

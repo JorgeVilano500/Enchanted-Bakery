@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft v0.1 · Last updated 2026-12-28
+Status: Draft v0.1 · Last updated 2027-01-02
 Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [deployment.md](deployment.md)
 
 ## 1. Stack
@@ -13,12 +13,12 @@ Related: [code_style.md](code_style.md) · [Security.md](Security.md) · [custom
 | Styling | Tailwind CSS **4.3.3** (CSS-first config, loaded via `@tailwindcss/turbopack`) mapped to the design tokens | **Decided** (installed) / mapping Proposed (D-13) |
 | Lint | ESLint 10 with `eslint-config-next` core-web-vitals and TypeScript configs; run `eslint`, not `next lint` | **Decided** (installed) |
 | Fonts | `next/font/google`: Caveat Brush, Kaushan Script, Dancing Script, Nunito (self-hosted at build) | **Decided** (design) |
-| Validation | Zod | Proposed (D-14) |
+| Validation | Zod **4.6.7** | Proposed (D-14), installed |
 | Database, auth, files | Supabase: Postgres, Auth, Storage (free plan to start) | **Decided** (D-03) |
 | Blog authoring | Built-in owner admin; posts stored as Markdown in Supabase | **Decided** (D-02) |
 | Email | Resend (free tier) | Proposed (D-05) |
 | Spam | Cloudflare Turnstile, honeypot, rate limits | Proposed (D-06) |
-| Analytics | Google Analytics 4, loaded only after cookie consent | **Decided** (D-07) |
+| Analytics | War Room page stats (built, D-20) and Google Analytics 4 (planned, D-07), both only after cookie consent | **Decided** |
 | Hosting | Vercel, deployed from GitHub | **Decided** (D-04); plan Open |
 | Languages | English; Spanish-ready (§10) | **Decided** (D-08) |
 | 3D | Three.js, later, decorative only (§9) | Not yet |
@@ -43,6 +43,7 @@ Next.js 16.5 and React 19.3 may be newer than your training data. Before using a
 | `/`, coming-soon pages, `/contact` shell | Static (prerendered) | Rebuilt on deploy |
 | `/blogs`, `/blogs/[slug]`, `/product-history` | Static shell with `"use cache"` data | `cacheTag('posts')`, `cacheTag('post:<slug>')`, `cacheTag('gallery')`; the owner's publish/edit actions call `updateTag` |
 | `/api/health` | Dynamic, per request, public (uptime check, deployment.md §7) | Never cached (`no-store`) |
+| `/api/page-view` | Dynamic, `POST` only, same-origin requests only (§11) | Never cached |
 | `/admin/**` | Dynamic, per request, behind auth | Never cached |
 | `/account/**` | Dynamic, per request, behind auth | Never cached |
 
@@ -65,6 +66,7 @@ app/
     layout.tsx
     page.tsx                  Home: <Hero/> <DesignsCarousel/> <StorySection/> <ContactCta/>
     api/health/route.ts       uptime check for War Room (deployment.md §7)
+    api/page-view/route.ts    passes page views on to War Room (§11)
     contact/page.tsx
     contact/actions.ts        submitInquiry (Server Action)
     product-history/page.tsx  <ComingSoon/> until Phase 2
@@ -82,13 +84,15 @@ components/                   each with a co-located *.module.css (code_style.md
                     DesignsSection (+ DesignsCarousel, client)  StorySection  ContactCta
                     ShareButton (client)  JsonLd
                     ContactDetails (until ContactForm)  ComingSoon
-  Planned:          ContactForm  ConsentBanner  Analytics
+                    ConsentBanner  CookieSettingsButton  PageViewTracker (all client)
+  Planned:          ContactForm  Analytics
   blog/  gallery/  admin/  account/      (later phases)
 content/
   en/                         ALL user-facing copy, typed (replaces the boilerplate's data/ folder; §10)
     designs.ts                { id, icon, title, description, image? }[]
     pages.ts                  coming-soon pages: path, title, message
     seo.ts                    PublicPage[]: search and share details for every finished page
+    consent.ts                cookie banner wording
     home.ts  contact.ts  common.ts  emails.ts
 lib/
   contact.ts                  public email and phone constants
@@ -97,6 +101,11 @@ lib/
   pageMetadata.ts             PublicPage → Next.js Metadata
   sharePage.ts                browser-side sharing and its fallbacks
   structuredData.ts           homepage JSON-LD
+  analyticsConsent.ts         browser-side consent choice (§11)
+  pageView.ts                 browser-side page-view sender
+  externalOrigin.ts           cuts a referrer down to its site address
+  rateLimit.ts                in-memory, per-visitor limit (server only)
+  warRoom.ts                  sends page views to War Room (server only)
   validation/                 Zod schemas shared by form and action
   db/                         server-only database clients
   auth/                       getSession, requireUser, requireOwner
@@ -173,7 +182,10 @@ Storage buckets: `public-media` (blog and gallery images; public read; owner wri
 | `INQUIRY_NOTIFY_TO` | server | Owner's inbox for notifications |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | client | Turnstile widget |
 | `TURNSTILE_SECRET_KEY` | **server only** | Turnstile verification |
-| `IP_HASH_SALT` | **server only** | Hash IPs for rate limiting; raw IPs are never stored |
+| `IP_HASH_SALT` | **server only** | **In use.** Hash IPs for rate limiting; raw IPs are never stored. Without it, each server uses its own random salt |
+| `WAR_ROOM_INGEST_KEY` | **server only** | **In use.** Lets this site send page views to War Room. Without it, nothing is sent |
+| `WAR_ROOM_INGEST_URL` | **server only** | **In use, optional.** Replaces War Room's default address |
+| `WAR_ROOM_TRACK_IN_DEV` | **server only** | **In use, optional.** `1` sends views from outside production, for testing |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | client | Google Analytics 4 ID (`G-…`). Unset in local and preview, so those environments never send analytics |
 
 Rules: only `NEXT_PUBLIC_*` values reach the browser, so a secret never gets that prefix. `.env.example` in git lists the names in use, without values; every other `.env*` file is gitignored.
@@ -199,7 +211,11 @@ English only at launch, but nothing should need a rewrite when Spanish arrives:
 - URL plan when Spanish ships: English URLs stay unprefixed (`/contact`); Spanish lives under `/es/...`. Routes move under `app/[lang]/`, and `proxy.ts` rewrites unprefixed paths to `en` internally, with `hreflang` alternates added. **Don't build this now**; just don't block it.
 - No i18n library until Spanish work starts.
 
-## 11. Analytics (D-07)
+## 11. Analytics (D-07, D-20)
+
+**War Room page stats (built).** `PageViewTracker` posts each page once to `/api/page-view`, only while consent is Accept. The route answers 204 straight away, whatever happens, and sends the view to War Room in `after()`. It drops anything that isn't from our own pages, is over the limit or fails validation. Failures are logged by status only and never retried. What is sent: privacy-consent.md §2 and §5.4.
+
+**Google Analytics (planned).**
 
 - Google Analytics 4 via a small client component (`components/Analytics.tsx`), rendered **only when consent is granted** (privacy-consent.md §5). Use `@next/third-parties/google` or `next/script`. Nothing from Google loads before Accept.
 - Rendered only on public pages, never in `/admin`, `/account` or `/sign-in`.
@@ -225,7 +241,7 @@ English only at launch, but nothing should need a rewrite when Spanish arrives:
 | `public/share/<page>-card.jpg` | 1200×630 | Link previews. Homepage: wordmark, delivery line and the four treats. Contact: the real page section |
 | `public/share/<page>-screenshot.jpg` | 1170×1560 | Attached by the share button. The top of the page on a phone |
 
-They are static files and **don't update themselves**. After a visible change to the top of a page, run `npm run build && npm start`, then `npm run share:images` in a second terminal, and commit the result. If a card changed, raise its `?v=` number in `seo.ts`: chat apps cache preview images by address. `playwright` is a dev dependency for this script only; run `npx playwright install chromium` once first.
+They are static files and **don't update themselves**. After a visible change to the top of a page, run `npm run build && npm start`, then `npm run share:images` in a second terminal, and commit the result. If a card changed, raise its `?v=` number in `seo.ts`: chat apps cache preview images by address. The script turns on Global Privacy Control to keep the cookie banner out of the pictures. It uses the `playwright` package; run `npx playwright install chromium` once first.
 
 **Adding a public page**: add its entry to `seo.ts`, export its metadata, add its card layout to `composeCard` in the script, and generate its images. Blog posts will need `BlogPosting` data and a way to make images without this script, because the owner publishes them without the developer (D-02).
 

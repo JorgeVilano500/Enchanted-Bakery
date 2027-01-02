@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { copyright, footerNav, serviceArea } from '@/content/en/common';
+import { CookieSettingsButton } from './CookieSettingsButton';
 import { ShareButton } from './ShareButton';
 import { MiniLogo } from './Wordmark';
 import styles from './SiteFooter.module.css';
@@ -25,11 +26,16 @@ export async function SiteFooter() {
                   <Link href={href}>{label}</Link>
                 </li>
               ))}
-              {/* The last column has empty rows beside the first, so this adds no height on desktop. */}
+              {/* The last column has empty rows beside the first, so these add no height on desktop. */}
               {i === footerNav.length - 1 && (
-                <li>
-                  <ShareButton />
-                </li>
+                <>
+                  <li>
+                    <ShareButton />
+                  </li>
+                  <li>
+                    <CookieSettingsButton />
+                  </li>
+                </>
               )}
             </ul>
           ))}

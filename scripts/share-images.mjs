@@ -12,6 +12,8 @@ const browser = await chromium.launch();
 
 async function open(path, viewport, deviceScaleFactor) {
   const page = await browser.newPage({ viewport, deviceScaleFactor, colorScheme: 'light', reducedMotion: 'reduce' });
+  // Counts as declining cookies, which keeps the cookie banner out of the pictures.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
   // Wait for React too: it would undo changes made to the page before it starts.
   await page.goto(new URL(path, origin).toString(), { waitUntil: 'networkidle' });
   await page.evaluate(async () => {

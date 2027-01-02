@@ -1,6 +1,6 @@
 # Privacy and consent
 
-Status: Draft v0.1 · Last updated 2026-12-21
+Status: Draft v0.1 · Last updated 2027-01-02
 Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.md) · [PRD.md](PRD.md)
 
 > **Not legal advice.** This is the engineering plan for handling personal data responsibly. The owner should have the final Privacy Policy reviewed by someone qualified before launch.
@@ -9,7 +9,7 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 
 1. **Collect the minimum.** Every field needs a reason in the data inventory (§2). New fields mean updating this doc and the Privacy Policy.
 2. **Use data only for what we said.** Inquiry data is for answering that inquiry. It isn't for marketing unless the person opted in separately.
-3. **One third-party tracker, opt-in only.** Google Analytics loads only after the visitor clicks Accept (D-07). No ad pixels, no social widgets, no fingerprinting. Fonts are self-hosted via `next/font`.
+3. **Analytics are opt-in only.** War Room page stats (D-20) run only after the visitor clicks Accept, and so will Google Analytics, the one third-party tracker (D-07). No ad pixels, no social widgets, no fingerprinting. Fonts are self-hosted via `next/font`.
 4. **Easy to see, change and delete** your data.
 5. **No pre-checked boxes.** Optional consents are separate from submitting the form.
 
@@ -23,6 +23,8 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 | Account (email, sign-in records, session) | Sign-in | Access to own inquiries | Auth provider | System | Until account deletion |
 | Consent records | Form checkboxes | Proof of what was agreed | Database | Owner | As long as the consent applies, plus 2 years |
 | Hashed IP, timestamps | Rate limiting | Abuse prevention | Database | System | 30 days |
+| Hashed IP, request count | Page-view rate limiting, **only after Accept** | Abuse prevention | Server memory only | System | One hour, or until the server restarts |
+| Page views: page path, external referrer (site address only), random visit ID, first-visit yes/no, load time, screen width, browser name and version (`User-Agent`), time | War Room page stats, **only after Accept** (D-20) | Learn which pages people visit | War Room, the project dashboard (outside this site) | Owner, developer | Set in War Room. **Unknown: confirm before writing the Privacy Policy** |
 | Turnstile signals | Turnstile widget | Bot detection | Cloudflare | Cloudflare | Per Cloudflare's policy |
 | Usage data: pages viewed, referrer, device and browser, approximate location, `_ga` cookie ID | Google Analytics, **only after Accept** | Learn which pages and posts bring inquiries | Google | Owner, developer (GA dashboard) | GA data retention set to **2 months** (the minimum; standard reports are unaffected); cookies expire after 13 months |
 | Cookie consent choice | Consent banner | Remember Accept or Decline | Visitor's browser (`localStorage`) | Nobody else | Until cleared, or 12 months, then ask again |
@@ -61,7 +63,9 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 | Auth session cookies | Keep the owner (Phase 2) or a customer (Phase 3) signed in | Strictly necessary | Only after sign-in |
 | Turnstile | Bot check on forms | Strictly necessary (security) | On pages with a protected form; confirm Cloudflare's current cookie behavior |
 | `_ga`, `_ga_<ID>` | Google Analytics visitor and session IDs | **Analytics: opt-in only** | Only after Accept |
-| `localStorage` consent choice | Remember Accept or Decline | Strictly necessary for the banner; never leaves the device | After choosing |
+| `sessionStorage` visit ID (`eb-visit-id`) | Group the pages of one visit in War Room page stats | **Analytics: opt-in only** | Only after Accept; deleted on Decline or when the tab closes |
+| `localStorage` first-visit flag (`eb-visited`) | Tell new visitors from returning ones in War Room page stats | **Analytics: opt-in only** | Only after Accept; deleted on Decline |
+| `localStorage` consent choice (`eb-consent`) | Remember Accept or Decline | Strictly necessary for the banner; never leaves the device | After choosing |
 | `localStorage` theme choice | Remember light/dark (if a toggle is added) | Functional; never leaves the device | After choosing |
 
 ### 5.1 Consent model (Proposed: opt-in)
@@ -70,9 +74,14 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 - **Banner** (FR-G7): short text, **Accept** and **Decline** with equal size and style, and a Privacy Policy link. No pre-ticked boxes, no "by continuing to browse you agree". It doesn't block the page.
   PLACEHOLDER wording, owner to approve:
   > We'd like to use Google Analytics cookies to see which pages and treats people like. Okay with that?
+
+  The built banner names what runs today, and also awaits approval (`content/en/consent.ts`):
+  > We'd like to use War Room page stats to see which pages and treats people like. Okay with that?
+
+  Adding Google Analytics means new wording and a new policy version, so everyone is asked again.
 - Choice stored in `localStorage` as `{ analytics: 'granted' | 'denied', version, decidedAt }`. Asked again after 12 months or when the policy version changes.
-- **"Cookie settings" link in the footer** reopens the banner. Declining after accepting deletes the `_ga*` cookies and stops GA on the next page load.
-- **Global Privacy Control** (`navigator.globalPrivacyControl === true`) counts as Decline: don't show the banner, and don't load GA.
+- **"Cookie settings" link in the footer** reopens the banner. Declining after accepting deletes the visit ID and first-visit flag and stops War Room page stats at once. For Google Analytics, it also deletes the `_ga*` cookies and stops GA on the next page load.
+- **Global Privacy Control** (`navigator.globalPrivacyControl === true`) counts as Decline: don't show the banner, and don't load any analytics. Opening Cookie settings then shows a short note saying why stats stay off.
 - Never on `/admin`, `/account` or `/sign-in`, whatever the choice.
 
 ### 5.2 Google Analytics settings (configure in the GA4 property)
@@ -86,6 +95,14 @@ Related: [Security.md](Security.md) · [customer-accounts.md](customer-accounts.
 ### 5.3 Anything else
 
 Adding another non-essential tool (Meta Pixel, embedded social feeds, YouTube embeds and the like) requires a decision log entry, a new category in the banner, a CSP update and a Privacy Policy update. Embed videos with privacy-enhanced modes and click-to-load.
+
+### 5.4 War Room page stats (D-20)
+
+- After Accept, the browser posts each page view to this site's own `/api/page-view`. The server checks it, adds the key and passes it to War Room. The browser never contacts War Room, so the CSP needs no new origin.
+- **Never sent:** names, contact details, inquiry details, query strings, full referrer addresses or IP addresses.
+- This site keeps no copy. Only production sends views.
+- Consent is recorded only in the visitor's browser, because there is no database for the `consents` table yet.
+- The Privacy Policy has to describe these stats **before** the key is added to Vercel (§8).
 
 The contact page's "Email your request" button opens the visitor's own email app, so the site receives nothing.
 
@@ -112,10 +129,10 @@ Must be **live before the contact form accepts submissions** (PRD §6). Outline,
 1. Who we are and how to contact us.
 2. What we collect (from §2, in plain language).
 3. How we use it (reply to inquiries, run your account, keep the site secure).
-4. Who we share it with, by name: hosting (Vercel, D-04), database and storage (Supabase), email delivery (Resend), bot protection (Cloudflare Turnstile), and analytics (Google, only with consent). We never sell or share it for advertising.
+4. Who we share it with, by name: hosting (Vercel, D-04), database and storage (Supabase), email delivery (Resend), bot protection (Cloudflare Turnstile), and analytics (War Room page stats and Google, only with consent). We never sell or share it for advertising.
 5. How long we keep it (D-15).
 6. Your choices: access, correct, delete, withdraw photo consent; how to ask.
-7. Cookies and analytics (§5): that we use **Google Analytics** with cookies only if you accept; what it collects; a link to Google's "How Google uses information from sites or apps that use our services" page (policies.google.com/technologies/partner-sites) and to the Google Analytics opt-out browser add-on; how to change your choice ("Cookie settings" in the footer); how we treat Do Not Track (CalOPPA requires saying so) and Global Privacy Control.
+7. Cookies and analytics (§5): War Room page stats, what they collect and how long they're kept (§5.4); that we use **Google Analytics** with cookies only if you accept; what it collects; a link to Google's "How Google uses information from sites or apps that use our services" page (policies.google.com/technologies/partner-sites) and to the Google Analytics opt-out browser add-on; how to change your choice ("Cookie settings" in the footer); how we treat Do Not Track (CalOPPA requires saying so) and Global Privacy Control.
 8. Children's privacy (D-16).
 9. Security, in one honest paragraph.
 10. Changes to this policy; effective date.

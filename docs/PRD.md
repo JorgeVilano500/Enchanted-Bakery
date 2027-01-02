@@ -169,7 +169,7 @@ Specified in [customer-accounts.md](customer-accounts.md).
 | Responsive | 320px to 1440px+; layout breakpoints at 860px and 520px |
 | Browsers | Last 2 versions of Safari (iOS and macOS), Chrome (Android and desktop), Firefox, Edge. `light-dark()` needs Safari 17.5+, Chrome 123+, Firefox 120+ |
 | Reliability | An inquiry is never lost: it's saved before any email is sent; the user sees success only after the save |
-| Privacy | Collect only what's listed in privacy-consent.md. Google Analytics is the only third-party tracker and loads only after opt-in. No personal data in analytics. Fonts self-hosted |
+| Privacy | Collect only what's listed in privacy-consent.md. Google Analytics is the only third-party tracker and loads only after opt-in, as do War Room page stats (D-20). No personal data in analytics. Fonts self-hosted |
 | Cost | $0/month running cost; the only planned expense is the domain (D-04) |
 | SEO | Sitemap, robots, canonical URLs, structured data that never includes invented facts |
 

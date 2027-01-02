@@ -1,6 +1,6 @@
 # Security
 
-Status: Draft v0.1 · Last updated 2026-12-20
+Status: Draft v0.1 · Last updated 2027-01-02
 Related: [architecture.md](architecture.md) · [customer-accounts.md](customer-accounts.md) · [privacy-consent.md](privacy-consent.md) · [deployment.md](deployment.md)
 
 A small site, but it holds real people's names, contact details, event dates and (Phase 3) private photos, sometimes of children's birthday plans. Treat that data with care.
@@ -58,6 +58,7 @@ A small site, but it holds real people's names, contact details, event dates and
 - **Cloudflare Turnstile**, verified server-side before anything is saved. The token is single-use.
 - **Honeypot field**: a visually hidden input (`tabindex="-1"`, `autocomplete="off"`, hidden with CSS, not `type="hidden"`). If it's filled, return a fake success and store nothing.
 - **Rate limits**: 5 per email per 24 h; 10 per hashed IP per hour. IPs are hashed with `IP_HASH_SALT`, never stored raw.
+- `/api/page-view` allows 300 requests per hashed IP per hour, counted in server memory until a database exists. Each server instance counts separately, and War Room limits per key as well.
 - Length limits on every field (name 100, email 254, phone 30, message 5000).
 - **Don't send automatic confirmation emails to the address typed into the form** until rate limits are proven. Otherwise attackers can use our form to spam strangers. If added later, limit them to one per address per day.
 - Email-header injection: strip CR/LF from anything placed in subject, From name or Reply-To.
